@@ -97,10 +97,12 @@ input{font:16px Fredoka,sans-serif;padding:9px 12px;border-radius:12px;border:2p
 @keyframes blink{0%,100%{opacity:.7}50%{opacity:.12}}.blink{animation:blink 1.2s ease-in-out infinite}
 @media(prefers-reduced-motion:reduce){.blink{animation:none}}
 .fbtn{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:22px;border:0;background:var(--acc);color:#2a1a17;font-weight:700;font-size:15px;cursor:pointer;box-shadow:0 4px 0 #c89412}
+.cloud{margin-right:auto;align-self:center;font-size:13px;font-weight:600;color:var(--muted);background:var(--line);border-radius:14px;padding:4px 10px}.cloud[data-st=on]{color:#23805f}.cloud[data-st=err]{color:#d6342a}
 .fbtn svg{width:22px;height:22px}.fbtn[aria-pressed=true]{background:var(--ink);color:var(--bg);box-shadow:none}
 .codebox{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .codebox input{flex:1;width:auto;min-width:150px}
 .codebox code{flex:1;min-width:0;font-size:15px;background:var(--line);border-radius:10px;padding:10px 12px;overflow-wrap:anywhere}
+.codebox code.num{font-size:34px;font-weight:700;letter-spacing:6px;color:#ff5fa2}
 .friends{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .friends li{display:grid;grid-template-columns:56px minmax(0,1fr);gap:10px;align-items:center;border:2px solid var(--line);border-radius:14px;padding:6px 8px}
 .friends .mini{border-radius:10px}.friends .acts .btn{min-height:36px;font-size:14px;padding:0 10px}
@@ -168,7 +170,7 @@ input{font:16px Fredoka,sans-serif;padding:9px 12px;border-radius:12px;border:2p
   </section>
 
   <section id="game" hidden>
-    <div class="friendbar"><button class="fbtn out" id="outBtn" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5a2 2 0 0 1 2-2h9v18M15 12h6M18 9l3 3-3 3"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg><span id="outL">Salir de casa</span></button><button class="fbtn" id="friendsBtn" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-4 3-6 6-6s6 2 6 6M15 14c3 0 6 1.5 6 5"/></svg>Juega con amigos</button></div>
+    <div class="friendbar"><span class="cloud" id="cloud" data-st="off" role="status">☁️</span><button class="fbtn out" id="outBtn" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5a2 2 0 0 1 2-2h9v18M15 12h6M18 9l3 3-3 3"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg><span id="outL">Salir de casa</span></button><button class="fbtn" id="friendsBtn" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-4 3-6 6-6s6 2 6 6M15 14c3 0 6 1.5 6 5"/></svg>Juega con amigos</button></div>
     <div class="phone"><div class="app">
       <div class="top">
         <button class="who" id="who" aria-label="Ver perfil">
@@ -197,6 +199,7 @@ input{font:16px Fredoka,sans-serif;padding:9px 12px;border-radius:12px;border:2p
   </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 {
 // ================= Configuración =================
@@ -349,8 +352,8 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth
 const fresh=(sp,name,birth)=>({species:sp,name,birth,born:Date.now(),last:Date.now(),sleeping:false,dead:false,poops:0,
   hunger:80,fun:80,energy:80,clean:90,health:100,lvl:1,xp:0,coins:START_COINS,owned:[],wear:{},room:'cocina',bdayYear:0,log:[],friends:[],effects:{},visitor:null,fridge:{...START_FRIDGE},tools:['sarten'],
   rel:{},spouse:null,married:'',kids:[],lastBaby:'',fur:'natural',tint:'',oldAt:0,deathBy:null,guest:null,date:null,chats:{}});
-function load(){let s=null;try{s=JSON.parse(localStorage.getItem(KEY))||JSON.parse(localStorage.getItem(OLD))}catch(e){}
-  if(!s||!SPECIES[s.species])return null;
+function load(){let s=null;try{s=JSON.parse(localStorage.getItem(KEY))||JSON.parse(localStorage.getItem(OLD))}catch(e){}return fix(s)}
+function fix(s){if(!s||!SPECIES[s.species])return null;
   s.coins??=START_COINS;s.owned??=[];s.wear??={};s.birth??=today();s.room??='cocina';s.name||=SPECIES[s.species].n;s.bdayYear??=0;s.log??=[];s.friends??=[];s.effects??={};s.visitor??=null;s.fridge??={...START_FRIDGE};s.tools??=['sarten'];
   s.rel??={};s.spouse??=null;s.married??='';s.kids??=[];s.lastBaby??='';s.fur??='natural';s.tint??='';s.deathBy??=(s.dead?'salud':null);
   s.oldAt??=0;s.guest??=null;s.date??=null;s.chats??={};if(s.lvl>=MAX_LVL&&!s.oldAt)s.oldAt=Date.now()+OLD_AGE;return s}
@@ -366,7 +369,47 @@ function readCode(raw){try{const c=raw.trim().replace(/^MV-/i,''),a=JSON.parse(u
   const wear={};['head','eyes','neck'].forEach((k,i)=>{if(CIDS[a[2+i]])wear[k]=CIDS[a[2+i]]});
   return {code:'MV-'+c,sp:SPK[a[0]],lvl:Math.max(1,Math.min(MAX_LVL,a[1]|0)),wear,name:a[5].slice(0,16)}}catch(e){return null}}
 let S=load(),view=S?S.room:'cocina',fx={};
-const save=()=>{try{S?localStorage.setItem(KEY,JSON.stringify(S)):localStorage.removeItem(KEY)}catch(e){}};
+const save=()=>{if(S)S.savedAt=Date.now();try{S?localStorage.setItem(KEY,JSON.stringify(S)):localStorage.removeItem(KEY)}catch(e){}cloudSave()};
+// ================= Nube: Supabase =================
+// Cada jugador entra sin cuenta (anónimo) y su partida se guarda en la tabla "partidas".
+// La llave "publishable" está hecha para ir en el navegador: el candado (RLS) deja que cada uno vea solo su partida.
+const SB_URL='https://drqrslfeavexwndupjon.supabase.co',SB_KEY='sb_publishable_96HwGVGQVCDgKR_bDl42Ew_hdGWD-ss';
+const cloud={sb:null,uid:null,code:null,state:'off',last:0,busy:false,pending:false};
+function setCloud(st){cloud.state=st;const b=$('cloud');if(!b)return;b.dataset.st=st;
+  b.textContent={off:'☁️ Sin nube',sync:'☁️ Guardando…',on:'☁️ Guardado en la nube',err:'☁️ Sin conexión'}[st]}
+function cloudSave(force){if(!cloud.uid)return;if(cloud.busy){if(force)cloud.pending=true;return}
+  if(!force&&Date.now()-cloud.last<10000)return;cloud.last=Date.now();cloud.busy=true;setCloud('sync');
+  const row={user_id:cloud.uid,datos:S||{savedAt:Date.now()},nombre:S?S.name:null,nivel:S?S.lvl:null,actualizado:new Date().toISOString()};
+  cloud.sb.from('partidas').upsert(row).then(({error})=>{cloud.busy=false;if(error)console.warn('Nube:',error.message);setCloud(error?'err':'on');
+    if(cloud.pending){cloud.pending=false;cloudSave(true)}},()=>{cloud.busy=false;setCloud('err')});
+  if(S&&cloud.code)cloud.sb.from('codigos').update({mascota:looks(),actualizado:new Date().toISOString()}).eq('user_id',cloud.uid).then(()=>{},()=>{})}
+// Código de amigo de 2 números (si se acaban, usa 3): se guarda en la tabla "codigos" con cómo se ve tu mascota.
+const looks=()=>({sp:S.species,lvl:S.lvl,wear:{head:S.wear.head,eyes:S.wear.eyes,neck:S.wear.neck},name:S.name});
+async function claimCode(){if(!S||cloud.code)return;
+  const {data}=await cloud.sb.from('codigos').select('codigo').eq('user_id',cloud.uid).maybeSingle();
+  if(data){cloud.code=data.codigo}else for(let i=0;i<60&&!cloud.code;i++){const d=i<40?2:3,c=String(10**(d-1)+Math.floor(Math.random()*9*10**(d-1)));
+    const {error}=await cloud.sb.from('codigos').insert({codigo:c,user_id:cloud.uid,mascota:looks()});
+    if(!error)cloud.code=c;else if(error.code!=='23505'){console.warn('Código:',error.message);break}}
+  if(cloud.code){trayKey='';render();refreshFriends()}}
+async function findCode(c){const {data,error}=await cloud.sb.from('codigos').select('mascota').eq('codigo',c).maybeSingle();
+  const m=data&&data.mascota;if(error||!m||!SPECIES[m.sp])return null;const wear={};['head','eyes','neck'].forEach(k=>{if(CLOTHES.some(x=>x.id===m.wear?.[k]))wear[k]=m.wear[k]});
+  return {code:c,num:c,sp:m.sp,lvl:Math.max(1,Math.min(MAX_LVL,m.lvl|0)),wear,name:String(m.name||'Amigo').slice(0,16)}}
+// los amigos con código de números se actualizan solos (ropa y nivel nuevos)
+async function refreshFriends(){if(!S)return;let ch=false;for(const f of S.friends)if(f.num){const n=await findCode(f.num);if(n){Object.assign(f,n);ch=true}}if(ch){trayKey=sceneKey='';render();save()}}
+async function cloudInit(){try{
+  if(!window.supabase)return setCloud('off');
+  cloud.sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'mascota-auth'}});
+  let {data:{session}}=await cloud.sb.auth.getSession();
+  if(!session){const r=await cloud.sb.auth.signInAnonymously();if(r.error)throw r.error;session=r.data.session}
+  cloud.uid=session.user.id;
+  const {data,error}=await cloud.sb.from('partidas').select('datos').eq('user_id',cloud.uid).maybeSingle();if(error)throw error;
+  const remote=data&&data.datos; // si la nube tiene una partida más nueva, la usamos
+  if(remote&&(remote.savedAt||0)>((S&&S.savedAt)||0)){S=fix(remote);if(S){view=S.room;catchUp();checkBday()}sceneKey=trayKey='';
+    try{S?localStorage.setItem(KEY,JSON.stringify(S)):localStorage.removeItem(KEY)}catch(e){}render();if(S)say('¡Volví desde la nube!')}
+  setCloud('on');cloudSave(true);claimCode();
+}catch(e){console.warn('Nube:',e&&e.message||e);setCloud('err')}}
+addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')cloudSave(true)});
+addEventListener('pagehide',()=>cloudSave(true));
 const clamp=v=>Math.max(0,Math.min(100,v));
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -505,8 +548,18 @@ const ACT={
     const sh=at([42,46]);
     handGo([[-70,60],[...sh,600],[...sh,400],at(m).concat(1000),at(m).concat(500),[-70,150,600]],{item:bottle(p.c),grab:1,arrive:3,onArrive:()=>{
       dropHeld();if(p.run)p.run();if(p.ef)S.effects[p.ef[0]]=Date.now()+p.ef[1]*1000;gain(2);say(p.say);note('Tomó '+p.n.toLowerCase()+'.');hop()}})},
-  addFriend(){const inp=$('fCode'),f=readCode(inp.value);
-    if(!f){$('fErr').textContent='Ese código no es válido. Revisa que esté completo.';return}
+  addFriend(){const inp=$('fCode'),raw=inp.value.trim();
+    if(/^\d{2,4}$/.test(raw)){ // código de números: se busca en la nube
+      if(raw===cloud.code)return $('fErr').textContent='Ese es tu propio código.';
+      if(!cloud.uid)return $('fErr').textContent='Necesitas internet para buscar ese código.';
+      $('fErr').textContent='Buscando…';
+      findCode(raw).then(f=>{if(!f){$('fErr').textContent='No hay ninguna mascota con el código '+raw+'.';return}
+        const old=S.friends.findIndex(x=>x.num===raw);
+        if(old>=0){S.friends[old]={...S.friends[old],...f};note('Actualizaste a '+f.name+'.')}
+        else{if(S.friends.length>=8){$('fErr').textContent='Ya tienes 8 amigos. Quita uno para agregar otro.';return}S.friends.push({...f,played:''});note(f.name+' es tu amigo.')}
+        say('¡Un amigo nuevo!');const i=$('fCode');if(i){i.value='';i.blur()}trayKey='';render();save()},()=>{$('fErr').textContent='No se pudo buscar. Revisa tu internet.'});return}
+    const f=readCode(raw);
+    if(!f){$('fErr').textContent='Ese código no es válido. Escribe los números que te dio tu amigo.';return}
     if(f.code===myCode())return $('fErr').textContent='Ese es tu propio código.';
     const old=S.friends.findIndex(x=>x.sp===f.sp&&x.name===f.name);
     if(old>=0){S.friends[old]={...S.friends[old],...f};note('Actualizaste a '+f.name+'.')}
@@ -529,7 +582,7 @@ const ACT={
     handGo([[h[0],-60],[h[0],h[1]+10,600],[h[0]+22,h[1]+14,250],[h[0]-22,h[1]+14,250],[h[0]+22,h[1]+14,250],[h[0]-22,h[1]+14,250],[h[0],-60,500]],{arrive:2,onArrive:()=>{
       if(!S.sleeping){S.fun=clamp(S.fun+4);say(['¡Jiji!','Me gusta','Más, más','¡Qué rico!'][Math.random()*4|0])}else say('Zzz…');flash('hearts',1,1400)}})},
   unfriend(i){i=+i;const f=S.friends[i];if(!f)return;S.friends.splice(i,1);if(S.visitor===i)S.visitor=null;else if(S.visitor>i)S.visitor--;note('Quitaste a '+f.name+'.');trayKey=''},
-  copyCode(){const c=myCode();(navigator.clipboard?navigator.clipboard.writeText(c):Promise.reject()).then(()=>say('Código copiado'),()=>{const r=document.createRange();r.selectNodeContents($('myCode'));getSelection().removeAllRanges();getSelection().addRange(r);say('Cópialo a mano')})},
+  copyCode(){const c=cloud.code||myCode();(navigator.clipboard?navigator.clipboard.writeText(c):Promise.reject()).then(()=>say('Código copiado'),()=>{const r=document.createRange();r.selectNodeContents($('myCode'));getSelection().removeAllRanges();getSelection().addRange(r);say('Cópialo a mano')})},
   ball(){if(busy())return;if(S.energy<15)return say('Estoy cansado…');const c=petPt(150,130),F=at([262,214]);
     // la mano recoge la pelota del suelo y se la lanza
     handGo([[340,220],[...F,500],[...F,300],[250,140,500],[230,150,150],[340,150,900]],{item:BALL,flip:true,grab:1,arrive:4,
@@ -941,7 +994,7 @@ const IC={soap:'<rect x="10" y="22" width="44" height="28" rx="12" fill="#ff8fb1
   ball:'<circle cx="32" cy="32" r="22" fill="#e6261f" stroke="#2f3a22" stroke-width="3"/><path d="M10 32h44M32 10c8 8 8 36 0 44" stroke="#fff" stroke-width="3" fill="none"/>',
   fruit:'<circle cx="24" cy="38" r="14" fill="#e6261f" stroke="#2f3a22" stroke-width="3"/><circle cx="42" cy="26" r="12" fill="#ff8a1f" stroke="#2f3a22" stroke-width="3"/><path d="M24 24c0-4 2-6 4-7" stroke="#2f3a22" stroke-width="3" fill="none"/>'};
 function renderTray(){
-  const k=JSON.stringify([view,shopTab,kTab,S.fridge,S.tools,S.coins,S.owned,S.wear,S.sleeping,S.dead,S.name,S.birth,view==='perfil'?[S.lvl,Math.floor(S.xp),S.log[0],Math.round(S.health)]:0,view==='amigos'?[S.friends,S.visitor,S.lvl]:0,
+  const k=JSON.stringify([view,shopTab,kTab,S.fridge,S.tools,S.coins,S.owned,S.wear,S.sleeping,S.dead,S.name,S.birth,view==='perfil'?[S.lvl,Math.floor(S.xp),S.log[0],Math.round(S.health)]:0,view==='amigos'?[S.friends,S.visitor,S.lvl,cloud.code,cloud.uid]:0,
     S.rel,S.spouse,S.kids,S.lastBaby,S.fur,S.deathBy,S.energy<15,S.energy<10,S.lvl>=6,isOld(),today(),S.guest,S.date,chatWith,chatWith!=null?S.chats[chatWith]:0,typing]);
   if(k===trayKey)return;const t=$('tray');const ae=document.activeElement,keep=ae&&ae.id==='chatIn'?ae.value:null;if(t.contains(ae)&&ae.tagName==='INPUT'&&keep===null)return;
   trayKey=k;const dead=S.dead;let h='';
@@ -974,10 +1027,10 @@ function renderTray(){
   if(view==='venenos')h=`<h3>Venenos y pociones</h3><div class="row">${POTIONS.map(p=>tile('drink',p.id,bottle(p.c),p.n,p.p+' monedas',dead||S.coins<p.p)).join('')}</div><p class="note" style="margin-top:8px">Unas ayudan y otras son bromas que duran un rato. El veneno verde lo enferma un poco: cúralo en el baño.</p>`;
   if(view==='amigos'){
     h=`<div class="prof"><h3 style="margin:0">Juega con amigos</h3>
-      <p class="note">Crea tu código y pásaselo a un amigo. Cuando él lo pone en su juego, tu mascota va de visita a su casa. Pon el código de tu amigo para que su mascota venga a la tuya.</p>
-      <b>Tu código</b><div class="codebox"><code id="myCode">${esc(myCode())}</code><button class="btn" data-act="copyCode">Copiar</button></div>
-      <p class="note">Si cambias su ropa o subes de nivel, vuelve a crear tu código para que tus amigos vean a tu mascota actualizada.</p>
-      <b>Pon el código de tu amigo</b><div class="codebox"><input id="fCode" placeholder="MV-…" autocomplete="off" aria-label="Código de tu amigo"><button class="btn" data-act="addFriend">Agregar</button></div>
+      <p class="note">Pásale tu código a un amigo. Cuando él lo pone en su juego, tu mascota va de visita a su casa. Pon el código de tu amigo para que su mascota venga a la tuya.</p>
+      <b>Tu código</b><div class="codebox"><code id="myCode" class="${cloud.code?'num':''}">${esc(cloud.code||myCode())}</code><button class="btn" data-act="copyCode">Copiar</button></div>
+      <p class="note">${cloud.code?'Tu código se guarda en la nube: si cambias la ropa o subes de nivel, tus amigos te ven actualizado solito.':cloud.uid?'Creando tu código de números…':'Sin internet: este código largo también sirve.'}</p>
+      <b>Pon el código de tu amigo</b><div class="codebox"><input id="fCode" placeholder="Ej: 47" inputmode="numeric" autocomplete="off" aria-label="Código de tu amigo"><button class="btn" data-act="addFriend">Agregar</button></div>
       <p class="err" id="fErr" role="alert" style="margin:0"></p>
       ${S.friends.length?`<ul class="friends">${S.friends.map((f,i)=>`<li><div class="mini"><svg viewBox="40 30 220 190">${petSVG(f.sp,'happy',MAX_LVL,{wear:f.wear})}</svg></div>
         <div><b>${esc(f.name)}</b> <small class="note">${SPECIES[f.sp].n} · nivel ${f.lvl}</small>
@@ -999,7 +1052,7 @@ function renderTray(){
       ${isOld()&&!dead?'<div class="flag" style="background:#d8d0ff">Ya es anciano: su salud baja de a poco. Si tiene hijos, la historia podrá seguir con ellos.</div>':''}
       ${familyBox(dead)}
       <ul class="log">${S.log.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>
-      <p class="note">El progreso se guarda en este navegador. En su cumpleaños recibe ${BDAY_GIFT} monedas.</p></div>`;
+      <p class="note">El progreso se guarda en este navegador y en la nube (Supabase). En su cumpleaños recibe ${BDAY_GIFT} monedas.</p></div>`;
   }
   if(dead&&!(view==='hospital'&&S.deathBy!=='vejez'))h=deadBox()+(view==='perfil'?h:'');
   else if(dead)h=deadBox()+h;
@@ -1049,7 +1102,7 @@ $('adopt').addEventListener('submit',e=>{e.preventDefault();const n=$('aName').v
   if(!b||b>today())return $('aErr').textContent='Elige una fecha de nacimiento que no sea del futuro.';
   S=fresh(chosen,n.slice(0,16),b);view='cocina';note('¡'+S.name+' llegó a casa!');checkBday();
   $('pick').hidden=false;$('adopt').hidden=true;$('startSub').textContent='Elige qué animal quieres cuidar.';
-  sceneKey=trayKey='';render();save();say('¡Hola! Tócame para acariciarme');scrollTo(0,0)});
+  sceneKey=trayKey='';render();save();cloudSave(true);claimCode();say('¡Hola! Tócame para acariciarme');scrollTo(0,0)});
 
 // ================= Eventos del juego =================
 $('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;view=b.dataset.v;if(ROOMS[view].wall)S.room=view;render();save()});
@@ -1083,7 +1136,7 @@ $('tray').addEventListener('click',e=>{
   if(act==='saveProf'){const n=$('pName').value.trim(),b=$('pBirth').value;if(!n)return say('Necesito un nombre');if(!b||b>today())return say('Esa fecha no sirve');
     S.name=n.slice(0,16);S.birth=b;note('Perfil actualizado.');checkBday();render();save();say('¡Guardado!');return}
   if(act==='reset'){if(!armed){armed=true;a.textContent='¿Seguro? Toca otra vez';setTimeout(()=>{armed=false;if(a.isConnected)a.textContent='Adoptar otra mascota'},3000);return}
-    armed=false;S=null;sceneKey=trayKey='';save();render();scrollTo(0,0);return}
+    armed=false;S=null;sceneKey=trayKey='';save();cloudSave(true);render();scrollTo(0,0);return}
   ACT[act](a.dataset.arg);render();save();
 });
 
@@ -1091,6 +1144,7 @@ $('tray').addEventListener('click',e=>{
 if(S){catchUp();checkBday()}
 setInterval(()=>{if(!S)return;const now=Date.now();step(now-S.last);S.last=now;checkBday();render();save()},TICK);
 render();
+cloudInit();
 }
 </script>
 </body>
