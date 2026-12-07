@@ -71,7 +71,31 @@ input{font:16px Fredoka,sans-serif;padding:9px 12px;border-radius:12px;border:2p
 .tile:hover{border-color:var(--shell)}.tile:disabled{opacity:.45;cursor:default}
 .tile.wide{width:auto;flex:1;min-width:120px;grid-template-columns:auto auto;justify-content:center;align-items:center;gap:8px;min-height:64px;font-size:16px}
 .nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:var(--shell2)}
-.friendbar{max-width:480px;margin:0 auto 10px;display:flex;justify-content:flex-end}
+.friendbar{max-width:480px;margin:0 auto 10px;display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.fbtn.out{background:#38b48b;color:#fff;box-shadow:0 4px 0 #23805f}
+.placebar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}.placebar h3{margin:0}
+.placebar .btn{min-height:38px;font-size:14px;padding:0 12px}
+.hearts{color:#ff5fa2;font-size:14px;letter-spacing:1px;white-space:nowrap}.hearts span{color:var(--line)}
+.friends .acts{gap:6px}
+.chat{max-height:200px;overflow:auto;display:grid;gap:6px;padding:8px;border-radius:14px;background:var(--line);margin-bottom:8px}
+.chat p{margin:0;max-width:80%;padding:6px 10px;border-radius:14px;font-size:15px;line-height:1.3}
+.chat p b{display:block;font-size:12px;opacity:.7}
+.chat .me{justify-self:end;background:#4c9be8;color:#fff;border-bottom-right-radius:4px}
+.chat .them{justify-self:start;background:var(--card);border-bottom-left-radius:4px}
+.quick{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.quick button{min-height:34px;padding:0 10px;border-radius:17px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:600 13px Fredoka,sans-serif;cursor:pointer}
+.quick button:hover{border-color:#4c9be8}
+.placebar.guest{background:#ffe9c7;color:#2a1a17;border-radius:14px;padding:6px 10px}
+.chathead{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center;margin-bottom:8px}.chathead .mini{border-radius:12px}.chathead small{display:block;font-size:13px}
+.chathead .btn{min-height:36px;font-size:14px;padding:0 12px}
+.chat .sys{justify-self:center;background:none;color:var(--muted);font-size:12px;padding:0}
+.chat .typing{display:flex;gap:4px;padding:10px 12px}.chat .typing i{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:dot 1s infinite}
+.chat .typing i:nth-child(2){animation-delay:.15s}.chat .typing i:nth-child(3){animation-delay:.3s}
+@keyframes dot{0%,60%,100%{transform:none;opacity:.4}30%{transform:translateY(-4px);opacity:1}}
+.emo{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px}.emo button{width:38px;height:38px;border-radius:50%;border:2px solid var(--line);background:var(--card);font-size:19px;cursor:pointer;padding:0}.emo button:hover{border-color:#4c9be8}
+.quick button:disabled,.emo button:disabled{opacity:.45;cursor:default}
+@keyframes blink{0%,100%{opacity:.7}50%{opacity:.12}}.blink{animation:blink 1.2s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.blink{animation:none}}
 .fbtn{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:22px;border:0;background:var(--acc);color:#2a1a17;font-weight:700;font-size:15px;cursor:pointer;box-shadow:0 4px 0 #c89412}
 .fbtn svg{width:22px;height:22px}.fbtn[aria-pressed=true]{background:var(--ink);color:var(--bg);box-shadow:none}
 .codebox{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -144,7 +168,7 @@ input{font:16px Fredoka,sans-serif;padding:9px 12px;border-radius:12px;border:2p
   </section>
 
   <section id="game" hidden>
-    <div class="friendbar"><button class="fbtn" id="friendsBtn" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-4 3-6 6-6s6 2 6 6M15 14c3 0 6 1.5 6 5"/></svg>Juega con amigos</button></div>
+    <div class="friendbar"><button class="fbtn out" id="outBtn" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5a2 2 0 0 1 2-2h9v18M15 12h6M18 9l3 3-3 3"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg><span id="outL">Salir de casa</span></button><button class="fbtn" id="friendsBtn" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-4 3-6 6-6s6 2 6 6M15 14c3 0 6 1.5 6 5"/></svg>Juega con amigos</button></div>
     <div class="phone"><div class="app">
       <div class="top">
         <button class="who" id="who" aria-label="Ver perfil">
@@ -178,6 +202,7 @@ input{font:16px Fredoka,sans-serif;padding:9px 12px;border-radius:12px;border:2p
 // ================= Configuración =================
 const KEY='mascota-v3',OLD='mascota-v2',TICK=1000,MAX_LVL=24,START_COINS=30,BDAY_GIFT=25;
 const need=l=>15+l*5;
+const OLD_AGE=5*864e5; // 5 días después de llegar al nivel 24 se pone viejito y, con el tiempo, muere de viejo
 const STATS=[ // id, etiqueta, color, pérdida/min despierto, pérdida/min dormido
   {id:'hunger',l:'Hambre',c:'#ef5b45',d:1.6,s:.6,ic:'<path d="M7 3v8a3 3 0 0 0 6 0V3M10 3v18M17 3c-2 2-2 7 0 9v9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'},
   {id:'clean',l:'Higiene',c:'#38b48b',d:.8,s:.3,ic:'<path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z" fill="none" stroke="currentColor" stroke-width="2"/>'},
@@ -254,7 +279,7 @@ const START_FRIDGE={pan:3,manzana:2,huevo:2,papa:2,pollo:1,arroz:1};
 const O='stroke="#2f3a22" stroke-width="3" stroke-linejoin="round"';
 const SLOTS={head:'Cabeza',eyes:'Lentes',neck:'Cuello',wall:'Fondos'};
 const rnd=seed=>()=>(seed=(seed*16807)%2147483647)/2147483647;
-const star=(x,y,r,c)=>`<path d="M${x} ${y-r}l${r*.3} ${r*.6} ${r*.7} .1-${r*.5} ${r*.5}.2 ${r*.7}-${r*.7}-${r*.35}-${r*.7} ${r*.35}.2-${r*.7}-${r*.5}-${r*.5} ${r*.7}-.1z" fill="${c}"/>`;
+const star=(x,y,r,c)=>`<path d="M${Array.from({length:10},(_,i)=>{const a=-Math.PI/2+i*Math.PI/5,d=i%2?r*.45:r;return (x+d*Math.cos(a)).toFixed(1)+' '+(y+d*Math.sin(a)).toFixed(1)}).join('L')}z" fill="${c}" stroke="#2f3a22" stroke-width="2" stroke-linejoin="round"/>`;
 const heart=(x,y,c)=>`<path d="M${x} ${y+6}c-8-6-10-10-10-13a5 5 0 0 1 10-2 5 5 0 0 1 10 2c0 3-2 7-10 13z" fill="${c}"/>`;
 const grid=(st,f)=>{let s='';for(let y=0,j=0;y<200;y+=st,j++)for(let x=0,i=0;x<320;x+=st,i++)s+=f(x,y,i,j);return s};
 const WALLS={
@@ -322,10 +347,13 @@ const POTIONS=[ // ef: efecto temporal (segundos)
 // ================= Estado =================
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const fresh=(sp,name,birth)=>({species:sp,name,birth,born:Date.now(),last:Date.now(),sleeping:false,dead:false,poops:0,
-  hunger:80,fun:80,energy:80,clean:90,health:100,lvl:1,xp:0,coins:START_COINS,owned:[],wear:{},room:'cocina',bdayYear:0,log:[],friends:[],effects:{},visitor:null,fridge:{...START_FRIDGE},tools:['sarten']});
+  hunger:80,fun:80,energy:80,clean:90,health:100,lvl:1,xp:0,coins:START_COINS,owned:[],wear:{},room:'cocina',bdayYear:0,log:[],friends:[],effects:{},visitor:null,fridge:{...START_FRIDGE},tools:['sarten'],
+  rel:{},spouse:null,married:'',kids:[],lastBaby:'',fur:'natural',tint:'',oldAt:0,deathBy:null,guest:null,date:null,chats:{}});
 function load(){let s=null;try{s=JSON.parse(localStorage.getItem(KEY))||JSON.parse(localStorage.getItem(OLD))}catch(e){}
   if(!s||!SPECIES[s.species])return null;
-  s.coins??=START_COINS;s.owned??=[];s.wear??={};s.birth??=today();s.room??='cocina';s.name||=SPECIES[s.species].n;s.bdayYear??=0;s.log??=[];s.friends??=[];s.effects??={};s.visitor??=null;s.fridge??={...START_FRIDGE};s.tools??=['sarten'];return s}
+  s.coins??=START_COINS;s.owned??=[];s.wear??={};s.birth??=today();s.room??='cocina';s.name||=SPECIES[s.species].n;s.bdayYear??=0;s.log??=[];s.friends??=[];s.effects??={};s.visitor??=null;s.fridge??={...START_FRIDGE};s.tools??=['sarten'];
+  s.rel??={};s.spouse??=null;s.married??='';s.kids??=[];s.lastBaby??='';s.fur??='natural';s.tint??='';s.deathBy??=(s.dead?'salud':null);
+  s.oldAt??=0;s.guest??=null;s.date??=null;s.chats??={};if(s.lvl>=MAX_LVL&&!s.oldAt)s.oldAt=Date.now()+OLD_AGE;return s}
 
 // ================= Amigos: códigos =================
 // El código guarda cómo es tu mascota (especie, nombre, nivel y ropa). No necesita servidor.
@@ -354,7 +382,7 @@ function say(t){const b=$('bubble');b.textContent=t;b.classList.add('on');clearT
 function gain(n){
   if(S.dead||S.lvl>=MAX_LVL)return;S.xp+=n;
   while(S.lvl<MAX_LVL&&S.xp>=need(S.lvl)){S.xp-=need(S.lvl);S.lvl++;S.coins+=COIN.level;
-    if(S.lvl===MAX_LVL){S.xp=0;note('¡'+S.name+' llegó al nivel 24! Es una leyenda.');say('¡Nivel 24!')}
+    if(S.lvl===MAX_LVL){S.xp=0;S.oldAt=Date.now()+OLD_AGE;note('¡'+S.name+' llegó al nivel 24! Es una leyenda.');say('¡Nivel 24!')}
     else{note(S.name+' subió al nivel '+S.lvl+' (+'+COIN.level+' monedas).');say('¡Nivel '+S.lvl+'!')}}
 }
 function reward(k){gain(XP[k]);if(!S.dead)S.coins+=COIN[k]||0}
@@ -366,10 +394,12 @@ function step(ms){
   if(!S.sleeping&&Math.random()<min*.25&&S.poops<3)S.poops++;
   S.clean=clamp(S.clean-S.poops*.8*min);
   const bad=['hunger','fun','energy','clean'].filter(k=>S[k]<20).length;
-  S.health=clamp(S.health+(bad?-bad*1.5:.5)*min);
+  const old=isOld(); // de viejito la salud baja de a poco, aunque lo cuides
+  S.health=clamp(S.health+(bad?-bad*1.5:old?-.25:.5)*min);
   if(['hunger','fun','energy','clean','health'].every(k=>S[k]>50))gain(XP.care*min);
   if(S.sleeping&&S.energy>=100){S.sleeping=false;note(S.name+' se despertó con energía.')}
-  if(S.health<=0){S.dead=true;note(S.name+' se fue al cielo de las mascotas.')}
+  if(S.health<=0){S.dead=true;S.sleeping=false;S.deathBy=old?'vejez':'salud';
+    note(old?S.name+' murió de viejito.':S.name+' se murió. Llévalo al hospital.')}
 }
 function catchUp(){let gap=Date.now()-S.last;while(gap>0){const c=Math.min(gap,60000);step(c);gap-=c}S.last=Date.now()}
 function checkBday(){const y=new Date().getFullYear();if(isBday()&&S.bdayYear!==y){S.bdayYear=y;S.coins+=BDAY_GIFT;note('¡Feliz cumpleaños, '+S.name+'! Regalo: '+BDAY_GIFT+' monedas.');say('¡Es mi cumpleaños!')}}
@@ -391,8 +421,9 @@ const WARDROBE=`<rect x="10" y="54" width="62" height="134" fill="#5a3a22"/><pat
   <rect x="16" y="150" width="20" height="10" rx="3" fill="#ff5fa2"/><rect x="42" y="150" width="22" height="10" rx="3" fill="#2a2a2a"/><path d="M74 52l24 8v122l-24 8z" fill="#c97b4a" ${S3}/>`;
 const ROLLER=`<rect x="8" y="8" width="48" height="16" rx="6" fill="#ff8fb1" ${S3}/><path d="M32 24v8h-8v24" stroke="#2f3a22" stroke-width="4" fill="none" stroke-linecap="round"/>`;
 // Punto de la mascota (coordenadas del dibujo) -> punto en la pantalla
-function petPt(px,py){const v=S.visitor!==null&&S.friends[S.visitor],sc=(.72+.33*(S.lvl-1)/(MAX_LVL-1))*(eff('big')?1.3:eff('tiny')?.6:1);
-  return [150+(px-150)*sc+(v?-48:0),200+(py-200)*sc+20]}
+function petPt(px,py){const sc=(.72+.33*(S.lvl-1)/(MAX_LVL-1))*(eff('big')?1.3:eff('tiny')?.6:1);
+  if(PLACES[view]||view==='salir'){const k=PLACES[view]?.62:.5,b=PLACES[view]?248:250;return [150+placeDX()+(px-150)*sc*k,b+(py-200)*sc*k]}
+  const v=comp();return [150+(px-150)*sc+(v?-48:0),200+(py-200)*sc+20]}
 const face=()=>SPECIES[S.species].face||[0,0];
 const mouth=()=>petPt(150+face()[0],160+face()[1]);
 const at=(p)=>[p[0],p[1]+37]; // dónde poner la mano para que lo que sostiene quede en el punto p
@@ -509,6 +540,338 @@ const ACT={
   game(){if(busy())return;if(S.energy<15)return say('Estoy cansado…');openGame()}
 };
 
+
+// ================= Salir de casa: lugares, vecinos, familia =================
+const DYES={natural:{n:'Natural',c:'#e8dcc8',f:''},rosa:{n:'Rosa',c:'#ff8fb1',f:'sepia(.9) saturate(3) hue-rotate(285deg)'},azul:{n:'Azul',c:'#4c9be8',f:'sepia(.9) saturate(3) hue-rotate(170deg)'},
+  dorado:{n:'Dorado',c:'#ffc531',f:'sepia(1) saturate(2.6)'},morado:{n:'Morado',c:'#8a5cd6',f:'sepia(.9) saturate(3) hue-rotate(225deg)'},menta:{n:'Menta',c:'#38b48b',f:'sepia(.9) saturate(2.5) hue-rotate(95deg)'}};
+const NPC_NAMES=['Luna','Max','Coco','Kira','Toby','Nala','Rocky','Mía','Simba','Lola','Bruno','Canela','Pipo','Frida','Oreo','Chispa','Manchas','Bolita','Tango','Perla','Zeus','Mora','Pancho','Nube','Galleta','Rayo','Kiwi','Dante'];
+const KID_NAMES=['Pompón','Mini','Chiqui','Bombón','Copito','Lucecita','Pipa','Tito','Gomita','Nico','Bebo','Michi'];
+const NPCS=(()=>{const r=rnd(4242),hues=[0,0,25,140,190,260,310,50],heads=CLOTHES.filter(c=>c.slot==='head'),necks=CLOTHES.filter(c=>c.slot==='neck');
+  return NPC_NAMES.map((name,i)=>{const wear={};if(r()<.5)wear.head=heads[r()*heads.length|0].id;if(r()<.4)wear.neck=necks[r()*necks.length|0].id;
+    return {id:i,name,sp:SPK[(i+(r()*7|0))%7],hue:hues[r()*hues.length|0],lvl:3+(r()*22|0),wear}})})();
+const npcTint=n=>n.hue?`hue-rotate(${n.hue}deg)`:'';
+const strSeed=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))%2147483647;return h||1};
+// cada día, en cada lugar, hay 6 mascotas distintas
+function placeNPCs(pl){const r=rnd(strSeed(today()+pl)),pool=NPCS.filter(n=>n.id!==S.guest&&n.id!==S.date);
+  for(let i=pool.length-1;i>0;i--){const j=r()*(i+1)|0;[pool[i],pool[j]]=[pool[j],pool[i]]}return pool.slice(0,6)}
+const NPOS=[[26,166],[76,160],[126,156],[176,156],[226,160],[276,166]];
+const KPOS=[[40,250],[262,250],[92,254],[208,254]];
+// en la casa solo aparece quien tú invitaste (un amigo con código o una mascota que aceptó "¿vienes a mi casa?")
+const comp=()=>(S.visitor!==null&&S.friends[S.visitor])||(S.guest!=null?NPCS[S.guest]:null);
+let chatWith=null,typing=null;
+const onDate=()=>view==='restaurante'&&S.date!=null;
+const placeDX=()=>onDate()?-52:0;
+const rel=id=>S.rel[id]??={p:0,g:'',j:''};
+const isOld=()=>!!S.oldAt&&Date.now()>S.oldAt;
+const myTint=()=>S.fur&&S.fur!=='natural'?DYES[S.fur].f:(S.tint||'');
+const kidScale=k=>.32+.14*Math.min(1,(Date.now()-k.born)/(7*864e5));
+
+// Dibujos pequeños (64×64)
+const I64={
+  bag:`<path d="M12 22h40l-4 34H16z" fill="#ff8fb1" ${S3}/><path d="M24 22a8 8 0 0 1 16 0" fill="none" stroke="#2f3a22" stroke-width="3"/>`,
+  tree:`<rect x="28" y="36" width="8" height="20" fill="#8a5a3b" ${S3}/><circle cx="32" cy="26" r="18" fill="#4f9a45" ${S3}/>`,
+  cross:`<rect x="10" y="10" width="44" height="44" rx="10" fill="#fff" ${S3}/><path d="M32 18v28M18 32h28" stroke="#e6261f" stroke-width="8"/>`,
+  sciss:`<circle cx="18" cy="46" r="8" fill="none" stroke="#ef5b45" stroke-width="4"/><circle cx="36" cy="52" r="8" fill="none" stroke="#ef5b45" stroke-width="4"/><path d="M22 40l30-30M32 46l24-20" stroke="#8d99a6" stroke-width="5" stroke-linecap="round"/>`,
+  disco:`<path d="M32 2v10" stroke="#2f3a22" stroke-width="3"/><circle cx="32" cy="32" r="20" fill="#b8c2cc" ${S3}/><path d="M12 32h40M32 12v40M16 22h32M16 42h32M22 14v36M42 14v36" stroke="#fff" stroke-width="2"/>`,
+  ice:`<path d="M20 30h24l-12 30z" fill="#e0a35a" ${S3}/><circle cx="32" cy="22" r="13" fill="#ff8fb1" ${S3}/><circle cx="28" cy="18" r="3" fill="#fff" opacity=".7"/>`,
+  ticket:`<rect x="8" y="20" width="48" height="26" rx="5" fill="#ffc531" ${S3}/><path d="M22 20v26" stroke="#2f3a22" stroke-width="2" stroke-dasharray="3 3"/>${star(40,33,9,'#ef5b45')}`,
+  shoe:`<path d="M8 38c8 0 14-10 20-10l6 8h8l14 8v8H8z" fill="#4c9be8" ${S3}/><path d="M8 50h48" stroke="#fff" stroke-width="3"/>`,
+  swing:`<path d="M16 6v34M48 6v34" stroke="#8a5a3b" stroke-width="3"/><rect x="10" y="40" width="44" height="9" rx="3" fill="#ef5b45" ${S3}/>`,
+  picnic:`<path d="M10 30h44l-6 24H16z" fill="#c97b4a" ${S3}/><path d="M20 30a12 12 0 0 1 24 0" fill="none" stroke="#2f3a22" stroke-width="3"/><path d="M14 38h36" stroke="#e6261f" stroke-width="4" stroke-dasharray="6 6"/>`,
+  med:`<rect x="10" y="16" width="44" height="36" rx="6" fill="#fff" ${S3}/><path d="M32 24v20M22 34h20" stroke="#e6261f" stroke-width="6"/>`,
+  shot:`<rect x="14" y="26" width="30" height="12" rx="3" fill="#dff4ff" ${S3}/><rect x="16" y="28" width="14" height="8" fill="#7be07b"/><path d="M44 32h14M8 24v16M8 32h6" stroke="#2f3a22" stroke-width="3" stroke-linecap="round"/>`,
+  heart:`<path d="M32 56C12 42 6 32 6 22a13 13 0 0 1 26-5 13 13 0 0 1 26 5c0 10-6 20-26 34z" fill="#e6261f" ${S3}/><path d="M18 30h8l4-8 6 14 4-6h8" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>`,
+  comb:`<rect x="8" y="20" width="48" height="12" rx="4" fill="#c06bd6" ${S3}/><path d="M13 32v12M19 32v12M25 32v12M31 32v12M37 32v12M43 32v12M49 32v12" stroke="#2f3a22" stroke-width="3"/>`,
+  note:`<path d="M24 46V14l26-6v32" fill="none" stroke="#c06bd6" stroke-width="5" stroke-linejoin="round"/><circle cx="18" cy="46" r="8" fill="#c06bd6" ${S3}/><circle cx="44" cy="40" r="8" fill="#c06bd6" ${S3}/>`,
+  mic:`<rect x="27" y="30" width="10" height="28" rx="4" fill="#3a3a44" ${S3}/><circle cx="32" cy="22" r="13" fill="#b8c2cc" ${S3}/><path d="M22 18h20M22 26h20" stroke="#fff" stroke-width="2"/>`,
+  juice:`<path d="M18 18h28l-5 40H23z" fill="#ff8a1f" ${S3}/><path d="M36 18l7-13" stroke="#e6261f" stroke-width="4" stroke-linecap="round"/><path d="M20 30h24" stroke="#fff" stroke-width="2"/>`,
+  gift:`<rect x="12" y="28" width="40" height="28" rx="3" fill="#ef5b45" ${S3}/><rect x="9" y="20" width="46" height="10" rx="3" fill="#ff8fb1" ${S3}/><path d="M32 20v36" stroke="#ffc531" stroke-width="6"/><path d="M32 20c-8-12-18-4-8 0M32 20c8-12 18-4 8 0" fill="none" stroke="#ffc531" stroke-width="3"/>`,
+  ring:`<circle cx="32" cy="42" r="14" fill="none" stroke="#ffc531" stroke-width="6"/><path d="M24 22l8-12 8 12-8 8z" fill="#a9e8ff" ${S3}/>`,
+  baby:`<path d="M6 34h52l-7 22H13z" fill="#e0a35a" ${S3}/><path d="M6 34h52" stroke="#c97b4a" stroke-width="3"/><circle cx="32" cy="26" r="13" fill="#ffd2ad" ${S3}/><circle cx="27" cy="25" r="2" fill="#2f3a22"/><circle cx="37" cy="25" r="2" fill="#2f3a22"/><path d="M28 31q4 3 8 0" fill="none" stroke="#2f3a22" stroke-width="2" stroke-linecap="round"/>`,
+  shop:`<path d="M8 22h48l-4 34H12z" fill="#4c9be8" ${S3}/><path d="M22 22a10 10 0 0 1 20 0" fill="none" stroke="#2f3a22" stroke-width="3"/><path d="M24 34l8 6 8-6v14H24z" fill="#fff" ${S3}/>`};
+const swatch=c=>`<circle cx="32" cy="32" r="22" fill="${c}" ${S3}/><circle cx="25" cy="25" r="5" fill="#fff" opacity=".6"/>`;
+const T=(x,y,t,sz=12,c='#2f3a22')=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="${sz}" font-weight="700" fill="${c}" font-family="Fredoka">${t}</text>`;
+
+const PLACES={
+  mall:{n:'Mall',d:'Helados y juegos',ic:I64.bag,
+    bg:`<rect width="300" height="142" fill="#ffe9f3"/><rect y="140" width="300" height="120" fill="#ece6f7"/><path d="M0 175h300M0 215h300M70 140l-26 120M150 140v120M230 140l26 120" stroke="#d6cdea" stroke-width="2"/>
+      <rect x="66" y="6" width="168" height="24" rx="12" fill="#ef5b45" ${O}/>${T(150,23,'CENTRO COMERCIAL',13,'#fff')}`
+      +[['Ropa','#4c9be8'],['Helados','#ff8fb1'],['Juegos','#ffc531']].map(([t,c],i)=>{const x=10+i*96;return `<rect x="${x}" y="40" width="88" height="100" fill="#fff" ${O}/><rect x="${x+8}" y="64" width="72" height="46" fill="#cdeefa" ${O}/><path d="M${x} 40h88v14H${x}z" fill="${c}" ${O}/>${T(x+44,128,t)}`}).join('')},
+  parque:{n:'Parque',d:'Correr y columpio',ic:I64.tree,
+    bg:`<rect width="300" height="142" fill="#bfe6ff"/><circle cx="262" cy="30" r="16" fill="#ffc531"/><path d="M42 42a10 10 0 0 1 18-6 12 12 0 0 1 22 4 8 8 0 0 1 0 16H44a8 8 0 0 1-2-14zM152 26a8 8 0 0 1 14-5 10 10 0 0 1 18 3 7 7 0 0 1 0 13h-30a6 6 0 0 1-2-11z" fill="#fff"/>
+      <rect y="138" width="300" height="122" fill="#9fd58a"/><path d="M0 138h300" stroke="#7cbf63" stroke-width="4"/>
+      <rect x="16" y="96" width="14" height="46" fill="#8a5a3b" ${O}/><circle cx="23" cy="80" r="26" fill="#4f9a45" ${O}/><rect x="270" y="96" width="14" height="46" fill="#8a5a3b" ${O}/><circle cx="277" cy="80" r="26" fill="#4f9a45" ${O}/>
+      <path d="M108 140l16-82h52l16 82" fill="none" stroke="#c97b4a" stroke-width="5"/><path d="M122 58h56" stroke="#c97b4a" stroke-width="6" stroke-linecap="round"/><path d="M140 60v54M160 60v54" stroke="#2f3a22" stroke-width="2"/><rect x="134" y="112" width="32" height="6" rx="2" fill="#ef5b45" ${O}/>
+      ${[[20,200,'#ff8fb1'],[60,236,'#ffc531'],[250,206,'#fff'],[286,238,'#ff8fb1'],[130,232,'#fff']].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="4" fill="${c}" stroke="#2f3a22" stroke-width="1.5"/>`).join('')}`},
+  hospital:{n:'Hospital',d:'Cura y revive',ic:I64.cross,
+    bg:`<rect width="300" height="142" fill="#eaf6ff"/><rect y="140" width="300" height="120" fill="#cfe3ee"/><path d="M0 180h300M0 222h300" stroke="#b6d2e0" stroke-width="2"/>
+      <rect x="128" y="8" width="44" height="44" rx="8" fill="#fff" ${O}/><path d="M150 16v28M136 30h28" stroke="#e6261f" stroke-width="9"/>
+      <rect x="40" y="38" width="46" height="32" rx="4" fill="#26306b" ${O}/><path d="M44 56h10l4-10 6 18 4-8h14" fill="none" stroke="#7be07b" stroke-width="2.5"/>
+      <rect x="6" y="104" width="80" height="20" rx="6" fill="#fff" ${O}/><rect x="9" y="93" width="24" height="13" rx="5" fill="#a9d8ea" ${O}/><path d="M12 124v16M80 124v16" stroke="#2f3a22" stroke-width="4"/>
+      <rect x="226" y="56" width="64" height="84" fill="#a9d8ea" ${O}/><path d="M258 56v84" stroke="#2f3a22" stroke-width="3"/>${T(258,48,'URGENCIAS',11,'#e6261f')}`},
+  peluqueria:{n:'Peluquería',d:'Cortes y colores',ic:I64.sciss,
+    bg:`<rect width="300" height="142" fill="#fde2f0"/><rect y="140" width="300" height="120" fill="#fff"/>${(()=>{let s='';for(let y=140,j=0;y<260;y+=20,j++)for(let x=0,i=0;x<300;x+=20,i++)if((i+j)%2)s+=`<rect x="${x}" y="${y}" width="20" height="20" fill="#f3c4da"/>`;return s})()}
+      ${[66,234].map(x=>`<ellipse cx="${x}" cy="72" rx="34" ry="42" fill="#c89412" ${O}/><ellipse cx="${x}" cy="72" rx="26" ry="34" fill="#e8f8ff"/><path d="M${x-12} 56l14-12" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`).join('')}
+      <rect x="140" y="20" width="20" height="62" rx="8" fill="#fff" ${O}/><path d="M142 30l16 9M142 46l16 9M142 62l16 9" stroke="#e6261f" stroke-width="5"/><circle cx="150" cy="16" r="6" fill="#4c9be8" ${O}/>${T(150,104,'PELUQUERÍA',12,'#c06bd6')}`},
+  disco:{n:'Discoteca',d:'Bailar y cantar',ic:I64.disco,
+    bg:`<rect width="300" height="142" fill="#1b1038"/><rect y="140" width="300" height="120" fill="#120a26"/>${(()=>{let s='',k=0;const C=['#ff5fa2','#4c9be8','#ffc531','#7be07b','#c06bd6'];for(let y=144;y<260;y+=29)for(let x=0;x<300;x+=30,k++)s+=`<rect class="blink" style="animation-delay:${(k*.37)%1.2}s" x="${x+2}" y="${y}" width="26" height="25" rx="3" fill="${C[k%5]}" opacity=".5"/>`;return s})()}
+      <path class="blink" d="M150 30L30 142h50z" fill="#ff5fa2" opacity=".3"/><path class="blink" style="animation-delay:.4s" d="M150 30l-20 112h40z" fill="#4c9be8" opacity=".3"/><path class="blink" style="animation-delay:.8s" d="M150 30l120 112h-50z" fill="#ffc531" opacity=".3"/>
+      <path d="M150 0v16" stroke="#b8c2cc" stroke-width="2"/><circle cx="150" cy="30" r="15" fill="#b8c2cc" ${O}/><path d="M136 30h28M150 16v28M140 22h20M140 38h20" stroke="#fff" stroke-width="1.5"/>
+      ${[6,260].map(x=>`<rect x="${x}" y="70" width="34" height="70" rx="4" fill="#2a2a2a" ${O}/><circle cx="${x+17}" cy="90" r="10" fill="#555" stroke="#888" stroke-width="2"/><circle cx="${x+17}" cy="120" r="12" fill="#555" stroke="#888" stroke-width="2"/>`).join('')}
+      ${T(150,66,'DISCO',22,'#ff5fa2')}`},
+  restaurante:{n:'Restaurante',d:'Primera cita y comida',ic:`<path d="M12 8v22a6 6 0 0 0 12 0V8M18 8v48M44 8c-6 4-8 14-8 22h8v26" fill="none" stroke="#2f3a22" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 8l4 6-4 6-4-6z" fill="#ff5fa2"/>`,
+    bg:`<rect width="300" height="142" fill="#fff1d6"/><path d="M0 0h300v20H0z" fill="#e6261f"/>${Array.from({length:15},(_,i)=>`<path d="M${i*20} 20q10 12 20 0" fill="#e6261f"/>`).join('')}
+      <rect y="140" width="300" height="120" fill="#c97b4a"/><path d="M0 170h300M0 205h300M0 240h300" stroke="#a9643a" stroke-width="2"/>
+      ${[50,250].map(x=>`<rect x="${x-34}" y="40" width="68" height="56" rx="6" fill="#26306b" ${O}/><path d="M${x} 40v56M${x-34} 68h68" stroke="#2f3a22" stroke-width="3"/><circle cx="${x+16}" cy="54" r="6" fill="#fff3c4"/>`).join('')}
+      <rect x="112" y="34" width="76" height="40" rx="8" fill="#fff" ${O}/>${T(150,52,'Restaurante',12,'#c9402e')}${T(150,68,'♥ Amor ♥',11,'#ff5fa2')}
+      <rect x="104" y="92" width="92" height="38" rx="4" fill="#8a5a3b" ${O}/><circle cx="130" cy="88" r="9" fill="#fff" ${O}/><path d="M124 84h12" stroke="#2f3a22" stroke-width="2"/><ellipse cx="170" cy="90" rx="12" ry="5" fill="#ffc531" ${O}/>`}};
+// Edificios del mapa (abajo en y=140)
+const MAPB={
+  mall:`<rect x="6" y="72" width="64" height="68" fill="#ff8fb1" ${O}/><rect x="6" y="72" width="64" height="12" fill="#ef5b45" ${O}/><rect x="14" y="92" width="20" height="16" fill="#cdeefa" ${O}/><rect x="42" y="92" width="20" height="16" fill="#cdeefa" ${O}/><rect x="28" y="116" width="20" height="24" fill="#fff" ${O}/>${T(38,66,'Mall',12)}`,
+  parque:`<path d="M76 140v-14h48v14" fill="none" stroke="#fff" stroke-width="3"/><rect x="84" y="100" width="8" height="40" fill="#8a5a3b" ${O}/><circle cx="88" cy="94" r="14" fill="#4f9a45" ${O}/><rect x="106" y="106" width="8" height="34" fill="#8a5a3b" ${O}/><circle cx="110" cy="100" r="12" fill="#62b356" ${O}/>${T(100,74,'Parque',12)}`,
+  hospital:`<rect x="128" y="58" width="56" height="82" fill="#fff" ${O}/><rect x="146" y="64" width="20" height="20" rx="3" fill="#fff" ${O}/><path d="M156 67v14M149 74h14" stroke="#e6261f" stroke-width="5"/><rect x="136" y="92" width="14" height="12" fill="#a9d8ea" ${O}/><rect x="162" y="92" width="14" height="12" fill="#a9d8ea" ${O}/><rect x="146" y="114" width="20" height="26" fill="#a9d8ea" ${O}/>${T(156,52,'Hospital',12)}`,
+  peluqueria:`<rect x="188" y="84" width="50" height="56" fill="#c06bd6" ${O}/><rect x="196" y="94" width="16" height="16" fill="#fde2f0" ${O}/><rect x="216" y="112" width="16" height="28" fill="#fde2f0" ${O}/><rect x="226" y="88" width="6" height="18" rx="3" fill="#fff" stroke="#e6261f" stroke-width="2"/>${T(213,78,'Peluquería',10)}`,
+  disco:`<rect x="242" y="68" width="54" height="72" fill="#3a2a6b" ${O}/>${star(269,88,10,'#ffc531')}<rect x="250" y="104" width="38" height="6" rx="3" fill="#ff5fa2"/><rect x="259" y="116" width="20" height="24" fill="#ff5fa2" ${O}/>${T(269,62,'Discoteca',10)}`};
+MAPB.restaurante=`<rect x="8" y="198" width="76" height="52" fill="#fff1d6" ${O}/><path d="M8 198h76v10H8z" fill="#e6261f" ${O}/><rect x="16" y="214" width="20" height="14" fill="#26306b" ${O}/><rect x="56" y="222" width="18" height="28" fill="#c97b4a" ${O}/>${T(46,194,'Restaurante',11)}<path d="M44 212c-4-5-9-1-4 4l4 4 4-4c5-5 0-9-4-4z" fill="#ff5fa2"/>`;
+
+// Acciones de cada lugar. to: adónde lleva la mano la cosa (mouth, head, body)
+const PACT=[
+  {id:'helado',pl:'mall',n:'Helado',p:6,svg:I64.ice,to:'mouth',say:'¡Qué frío y rico!',run:()=>{S.hunger=clamp(S.hunger+15);S.fun=clamp(S.fun+15);gain(5)}},
+  {id:'arcade',pl:'mall',n:'Arcade',p:5,svg:I64.ticket,to:'body',run:()=>{const w=[0,2,5,8,12][Math.random()*5|0];S.coins+=w;S.fun=clamp(S.fun+20);S.energy=clamp(S.energy-5);gain(6);return w?'¡Gané '+w+' monedas!':'Casi gano…'}},
+  {id:'ropa',pl:'mall',n:'Tienda de ropa',go:'tienda',svg:I64.shop},
+  {id:'correr',pl:'parque',n:'Correr',p:0,energy:15,svg:I64.shoe,to:'body',say:'¡Corro rapidísimo!',run:()=>{S.fun=clamp(S.fun+15);S.energy=clamp(S.energy-12);S.hunger=clamp(S.hunger-5);reward('play')}},
+  {id:'columpio',pl:'parque',n:'Columpio',p:0,energy:10,svg:I64.swing,to:'body',say:'¡Wiii, más alto!',run:()=>{S.fun=clamp(S.fun+20);S.energy=clamp(S.energy-6);gain(8)}},
+  {id:'picnic',pl:'parque',n:'Picnic',p:4,svg:I64.picnic,to:'mouth',say:'¡Qué rico picnic!',run:()=>{S.hunger=clamp(S.hunger+22);S.fun=clamp(S.fun+6);gain(4)}},
+  {id:'consulta',pl:'hospital',n:'Consulta',p:10,svg:I64.med,to:'body',say:'El doctor dice que estoy sano',run:()=>{S.health=100;gain(4)}},
+  {id:'vacuna',pl:'hospital',n:'Vacuna',p:5,svg:I64.shot,to:'body',say:'¡Ay! Pero ya pasó',run:()=>{S.health=clamp(S.health+25);S.fun=clamp(S.fun-5);gain(3)}},
+  {id:'revivir',pl:'hospital',n:'Revivir',svg:I64.heart,to:'body'},
+  {id:'corte',pl:'peluqueria',n:'Corte y peinado',p:6,svg:I64.sciss,to:'head',say:'¡Quedé precioso!',run:()=>{S.clean=100;S.fun=clamp(S.fun+10);gain(5)}},
+  ...Object.entries(DYES).map(([k,d])=>({id:'tinte_'+k,pl:'peluqueria',n:k==='natural'?'Color natural':'Pelo '+d.n.toLowerCase(),p:k==='natural'?0:8,svg:swatch(d.c),hand:I64.comb,to:'head',dye:k,say:k==='natural'?'Volví a mi color':'¡Me encanta mi color!'})),
+  {id:'bailar',pl:'disco',n:'Bailar',p:0,energy:15,svg:I64.note,to:'body',say:'¡A bailar!',run:()=>{S.fun=clamp(S.fun+25);S.energy=clamp(S.energy-14);S.coins+=2;gain(12)}},
+  {id:'karaoke',pl:'disco',n:'Karaoke',p:3,svg:I64.mic,to:'mouth',say:'¡La la laaa!',run:()=>{S.fun=clamp(S.fun+20);gain(8)}},
+  {id:'cita',pl:'restaurante',n:'Cena romántica',p:12,svg:I64.heart,to:'mouth',date:1,run:()=>{const d=NPCS[S.date],r=rel(d.id),first=!r.date;
+    r.date=r.date||today();r.p=Math.min(10,r.p+3);S.hunger=clamp(S.hunger+25);S.fun=clamp(S.fun+20);gain(15);flash('hearts',1,2000);
+    note(first?'¡Primera cita de '+S.name+' con '+d.name+'! 💕':'Otra cita con '+d.name+'.');return first?'¡Nuestra primera cita! 💕':'¡Qué linda cena!'}},
+  {id:'pizza',pl:'restaurante',n:'Pizza',p:8,svg:`<circle cx="32" cy="32" r="24" fill="#ffc531" ${S3}/><circle cx="24" cy="26" r="4" fill="#e6261f"/><circle cx="38" cy="24" r="4" fill="#e6261f"/><circle cx="34" cy="40" r="4" fill="#e6261f"/>`,to:'mouth',say:'¡Pizza! 🍕',run:()=>{S.hunger=clamp(S.hunger+30);S.fun=clamp(S.fun+5);gain(5)}},
+  {id:'postre',pl:'restaurante',n:'Pastel',p:5,svg:`<path d="M14 36h36v18H14z" fill="#ff8fb1" ${S3}/><path d="M14 36c6-6 30-6 36 0" fill="#fff" ${S3}/><circle cx="32" cy="24" r="5" fill="#e6261f" ${S3}/>`,to:'mouth',say:'¡Qué dulce!',run:()=>{S.hunger=clamp(S.hunger+12);S.fun=clamp(S.fun+12);gain(4)}},
+  {id:'jugo',pl:'disco',n:'Jugo',p:3,svg:I64.juice,to:'mouth',say:'¡Refrescante!',run:()=>{S.hunger=clamp(S.hunger+8);S.energy=clamp(S.energy+8);S.fun=clamp(S.fun+5)}}];
+
+function goTo(v){if(anim)return;if(v==='home')v=S.room;
+  if((PLACES[v]||v==='salir')&&S.sleeping)return say('Está durmiendo. Enciende la luz primero.');
+  if(PLACES[v]&&view!==v)note('Salió de paseo: '+PLACES[v].n.toLowerCase()+'.');
+  if(S.date!=null&&v!=='restaurante'){note('Terminó la cita con '+NPCS[S.date].name+'.');S.date=null}
+  chatWith=null;view=v;if(ROOMS[v]&&ROOMS[v].wall)S.room=v;trayKey='';render();save()}
+
+function npcSVG(n,x,y,s=.3){return `<g transform="translate(${x} ${y}) scale(${s}) translate(-150 -200)">${petSVG(n.sp,'happy',MAX_LVL,{wear:n.wear,tint:npcTint(n)})}</g>`}
+function placeSVG(pl,o){const L=placeNPCs(pl);let s=PLACES[pl].bg+L.map((n,i)=>npcSVG(n,...NPOS[i])).join('');
+  if(o.npcH!=null&&NPOS[o.npcH]){const [x,y]=NPOS[o.npcH];s+=[[-14,-60],[0,-72],[14,-60]].map(([dx,dy],j)=>`<g class="steam" style="animation-delay:${j*.2}s">${heart(x+dx,y+dy,'#ff5fa2')}</g>`).join('')}
+  if(onDate()){const d=NPCS[S.date]; // la cita: mesita con vela entre los dos
+    s+=`<g transform="translate(212 250) scale(.55) translate(-150 -200)">${petSVG(d.sp,'happy',MAX_LVL,{wear:d.wear,tint:npcTint(d)})}</g>
+      <ellipse cx="160" cy="250" rx="30" ry="5" fill="#2f3a22" opacity=".2"/><path d="M158 212v36" stroke="#8a5a3b" stroke-width="5"/><ellipse cx="160" cy="212" rx="30" ry="8" fill="#fff" ${O}/><path d="M136 212h48" stroke="#e6261f" stroke-width="3" stroke-dasharray="5 5"/>
+      <rect x="157" y="194" width="6" height="14" fill="#fff3c4" stroke="#2f3a22" stroke-width="1.5"/><path d="M160 186c-3 4-3 6 0 8 3-2 3-4 0-8z" fill="#ffb400"/>`}
+  s+=`<g transform="translate(${150+placeDX()} 248) scale(.62) translate(-150 -200)">${petSVG(o.species,o.mood,o.lvl,o)}</g>`;
+  if(o.hearts){const h=petPt(150,96);s+=[-30,0,30].map((dx,i)=>`<g class="steam" style="animation-delay:${i*.2}s">${heart(h[0]+dx,h[1]-10-(dx?0:10),'#ff5fa2')}</g>`).join('')}
+  if(o.dead)s+=`<rect x="70" y="2" width="160" height="24" rx="12" fill="#fff" opacity=".9"/>${T(150,19,'Necesita un doctor',13,'#e6261f')}`;
+  return s}
+function mapSVG(o){let s=`<rect width="300" height="260" fill="#bfe6ff"/><circle cx="30" cy="26" r="14" fill="#ffc531"/><path d="M90 30a8 8 0 0 1 14-5 10 10 0 0 1 18 3 7 7 0 0 1 0 13H92a6 6 0 0 1-2-11zM200 22a8 8 0 0 1 14-5 10 10 0 0 1 18 3 7 7 0 0 1 0 13h-30a6 6 0 0 1-2-11z" fill="#fff"/>
+  <rect y="140" width="300" height="120" fill="#9fd58a"/><rect y="146" width="300" height="34" fill="#6b7380"/><path d="M0 163h300" stroke="#fff" stroke-width="3" stroke-dasharray="14 12"/>`;
+  s+=Object.keys(PLACES).map(k=>`<g data-place="${k}" style="cursor:pointer" role="button" aria-label="Ir a ${PLACES[k].n}">${MAPB[k]}</g>`).join('');
+  s+=`<g transform="translate(150 250) scale(.5) translate(-150 -200)">${petSVG(o.species,o.mood,o.lvl,o)}</g>`;
+  if(o.hearts){const h=petPt(150,96);s+=[-24,0,24].map((dx,i)=>`<g class="steam" style="animation-delay:${i*.2}s">${heart(h[0]+dx,h[1]-10,'#ff5fa2')}</g>`).join('')}
+  return s}
+
+function npcIdx(id){const L=placeNPCs(view),i=L.findIndex(n=>n.id===+id);return i<0?null:[i,L[i],NPOS[i],rel(L[i].id)]}
+Object.assign(ACT,{
+  place(id){const a=PACT.find(x=>x.id===id);if(!a)return;if(a.go)return goTo(a.go);
+    const revive=a.id==='revivir';
+    if(revive){if(!S.dead||S.deathBy==='vejez')return}else if(busy())return;
+    const cost=revive?Math.min(30,S.coins):a.p||0;if(S.coins<cost)return say('No alcanzan las monedas');
+    if(a.energy&&S.energy<a.energy)return say('Estoy cansado…');if(a.dye&&S.fur===a.dye)return say('Ya tengo ese color');
+    S.coins-=cost;
+    const t=a.to==='mouth'?mouth():a.to==='head'?petPt(...ANCH[S.species].head):petPt(150,150),keep=a.to!=='mouth';
+    handGo([[-70,150],at(t).concat(900),[t[0]+16,t[1]+32,220],[t[0]-16,t[1]+40,220],[t[0]+16,t[1]+32,220],at(t).concat(220),[-70,160,600]],{item:a.hand||a.svg,arrive:1,onArrive:()=>{
+      if(!keep)dropHeld();
+      if(revive){S.dead=false;S.deathBy=null;S.health=70;for(const k of ['hunger','fun','energy','clean'])S[k]=Math.max(S[k],55);S.poops=0;
+        say('¡Estoy vivo! Gracias, doctor');note('¡El hospital salvó a '+S.name+'!');flash('hearts',1,1600);return}
+      if(a.dye){S.fur=a.dye;S.tint='';note('En la peluquería: '+a.n.toLowerCase()+'.');gain(4);say(a.say);hop();return}
+      const r=a.run&&a.run();say(r||a.say);note(PLACES[a.pl].n+': '+a.n.toLowerCase()+'.');hop()}})},
+  greet(id){if(busy())return;const q=npcIdx(id);if(!q)return;const [i,n,[x,y],r]=q;if(r.g===today())return;
+    handGo([[340,100],[x+8,y-34,700],[x+18,y-44,180],[x-2,y-36,180],[x+18,y-44,180],[x-2,y-36,180],[340,100,600]],{flip:true,arrive:2,onArrive:()=>{
+      r.g=today();r.p=Math.min(10,r.p+1);S.fun=clamp(S.fun+3);gain(2);say('¡Hola, '+n.name+'!');note('Saludó a '+n.name+'.');flash('npcH',i,1400);trayKey=''}})},
+  playNpc(id){if(busy())return;const q=npcIdx(id);if(!q)return;const [i,n,[x,y],r]=q;if(r.j===today())return;if(S.energy<15)return say('Estoy cansado…');
+    const p=petPt(150,130);
+    handGo([[340,150],at(p).concat(600),at(p).concat(200),[x,y+4,700],[x,y+4,250],[340,120,500]],{item:BALL,flip:true,grab:1,arrive:3,onArrive:()=>{dropHeld();
+      r.j=today();r.p=Math.min(10,r.p+2);S.fun=clamp(S.fun+15);S.energy=clamp(S.energy-8);S.coins+=2;gain(8);hop();
+      say('¡Jugué con '+n.name+'!');note('Jugó con '+n.name+' (+2 monedas).');flash('npcH',i,1400);trayKey=''}})},
+  gift(id){if(busy())return;const q=npcIdx(id);if(!q)return;const [i,n,[x,y],r]=q;if(S.coins<5)return say('No alcanzan las monedas');S.coins-=5;
+    handGo([[-70,120],[x,y+8,900],[x,y+8,300],[-70,120,600]],{item:I64.gift,arrive:1,onArrive:()=>{dropHeld();
+      r.p=Math.min(10,r.p+3);gain(3);say('¡A '+n.name+' le encantó!');note('Le regaló algo a '+n.name+'.');flash('npcH',i,1400);trayKey=''}})},
+  marry(id){if(busy())return;const q=npcIdx(id);if(!q)return;const [i,n,[x,y],r]=q;if(S.spouse!=null||r.p<8||!r.date)return;if(S.lvl<6)return say('Primero llega al nivel 6');
+    const p=petPt(150,150);
+    handGo([[-70,150],at(p).concat(700),at(p).concat(300),[x,y+8,800],[x,y+8,500],[-70,120,600]],{item:I64.ring,grab:1,arrive:3,onArrive:()=>{dropHeld();
+      S.spouse=n.id;S.married=today();gain(25);S.coins+=20;flash('hearts',1,2200);
+      say('¡Nos casamos!');note('¡'+S.name+' se casó con '+n.name+'! Regalo de boda: 20 monedas.');trayKey='';sceneKey=''}})},
+  baby(){if(busy())return;if(S.spouse==null)return;if(S.kids.length>=4)return say('¡Ya somos muchos!');if(S.lastBaby===today())return say('Un bebé por día');
+    const inp=$('kName'),nm=((inp&&inp.value.trim())||KID_NAMES.filter(k=>!S.kids.some(c=>c.name===k))[0]||'Bebé').slice(0,16),sp2=NPCS[S.spouse];
+    const sp=Math.random()<.5?S.species:sp2.sp,tint=Math.random()<.5?myTint():npcTint(sp2),pos=KPOS[S.kids.length];
+    if(view!==S.room&&!ROOMS[view]){view=S.room;render()}
+    handGo([[-70,200],at([pos[0],pos[1]-30]).concat(900),at([pos[0],pos[1]-30]).concat(300),[-70,200,600]],{item:I64.baby,arrive:1,onArrive:()=>{dropHeld();
+      S.kids.push({name:nm,sp,tint,born:Date.now(),birth:today()});S.lastBaby=today();gain(20);hop();
+      say('¡Nació '+nm+'!');note('¡Nació '+nm+', hijo de '+S.name+' y '+sp2.name+'!');trayKey='';sceneKey=''}})},
+  heir(i){i=+i;const k=S.kids[i];if(!k||!S.dead)return;const o=S;
+    S=fresh(k.sp,k.name,k.birth);Object.assign(S,{coins:o.coins,owned:o.owned,fridge:o.fridge,tools:o.tools,friends:o.friends,rel:{},kids:o.kids.filter((_,j)=>j!==i)});
+    if(o.wear.wall)S.wear.wall=o.wear.wall;S.fur='natural';S.tint=k.tint||'';
+    note('Ahora cuidas a '+k.name+', hijo de '+o.name+'.');view='cocina';sceneKey=trayKey='';say('¡Hola! Soy '+k.name)},
+  goOut(){goTo(view==='salir'||PLACES[view]?S.room:'salir')},
+  chat(id){id=+id;chatWith=id;trayKey='';const r=rel(id),log=S.chats[id]??=[];
+    // si hoy no han hablado, la mascota saluda primero
+    if(r.o!==today()&&!S.dead){r.o=today();typing=id;setTimeout(()=>{typing=null;log.push({me:0,t:opener(NPCS[id],r)});S.chats[id]=log.slice(-40);trayKey='';render();save()},quiet()?0:800)}
+    setTimeout(()=>{const i=$('chatIn');if(i)i.focus({preventScroll:true})},0)},
+  chatClose(){chatWith=null;typing=null;trayKey=''},
+  say(kind){if(chatWith==null||S.dead||typing!=null)return;const n=NPCS[chatWith],inp=$('chatIn');let text=CHAT_Q[kind]||kind;
+    if(kind==='txt'){text=(inp&&inp.value.trim()||'').slice(0,120);if(!text)return;inp.value='';kind=null}
+    else if(!CHAT_Q[kind])kind=null; // un emoji
+    const log=S.chats[n.id]??=[];log.push({me:1,t:text});
+    const r=rel(n.id);let up=false;if(r.c!==today()){r.c=today();r.p=Math.min(10,r.p+1);up=true} // conversar suma amistad una vez al día
+    const [reply,after,bonus]=npcReply(n,kind,text,r);
+    typing=n.id;trayKey='';
+    setTimeout(()=>{typing=null;log.push({me:0,t:reply});if(up)log.push({sys:1,t:'+1 ♥ de amistad con '+n.name});if(bonus)bonus();
+      S.chats[n.id]=log.slice(-40);trayKey='';render();save();if(after)setTimeout(after,1000)},quiet()?0:Math.min(1700,550+reply.length*16))},
+  byeGuest(){if(S.guest==null||anim)return;const n=NPCS[S.guest];
+    handGo([[340,120],[250,120,600],[262,108,180],[244,118,180],[262,108,180],[244,118,180],[340,120,500]],{flip:true,arrive:2,onArrive:()=>{
+      S.guest=null;say('¡Chao, '+n.name+'!');note(n.name+' se fue a su casa.');trayKey='';if(chatWith===n.id)chatWith=null}})}
+});
+const scrollChat=()=>{const c=$('chatLog');if(c)c.scrollTop=c.scrollHeight};
+
+// ================= Chat entre mascotas =================
+// Cada mascota tiene su personalidad, sus gustos y se acuerda de lo que le cuentas.
+const CHAT_Q={hola:'¡Hola! 👋',como:'¿Cómo estás?',gusta:'¿Qué te gusta hacer?',comida:'¿Cuál es tu comida favorita?',chiste:'Cuéntame un chiste 😂',jugar:'¿Jugamos? ⚽',
+  amigo:'¿Quieres ser mi amigo?',cita:'¿Quieres salir a una cita? 🍝',casa:'¿Vienes a mi casa? 🏠',boda:'¿Te quieres casar conmigo? 💍'};
+const EMOS=['😊','😂','😍','👍','🎉','🤗','🐶','⭐'];
+const PERS=[
+  {n:'alegre',e:['😄','🎉','✨'],hi:['¡Holaaa {me}! ¡Qué alegría verte! 😄','¡Hola, hola! Hoy es un gran día ✨','¡{me}! ¡Te estaba esperando! 🎉']},
+  {n:'tímido',e:['☺️','🙈','💭'],hi:['H-hola, {me}… 🙈','Hola… me alegra que me hables ☺️','Ah… ¡hola! No te había visto 💭']},
+  {n:'chistoso',e:['😂','🤪','😜'],hi:['¡Hola {me}! Soy el más chistoso del barrio 😜','¡Ey, {me}! Tengo un chiste buenísimo 😂','¡Llegó {me}! Que empiece la fiesta 🤪']},
+  {n:'deportista',e:['💪','⚽','🏃'],hi:['¡Hola {me}! Vengo de correr 10 vueltas 💪','¡Ey, campeón! ¿Hacemos ejercicio? ⚽','¡Hola! Hoy rompí mi récord 🏃']},
+  {n:'soñador',e:['🌙','🌈','⭐'],hi:['Hola {me}… estaba mirando las nubes 🌈','¡Hola! Soñé que volábamos juntos ⭐','Hola… ¿te gustan las estrellas? 🌙']},
+  {n:'glotón',e:['😋','🍕','🍩'],hi:['¡Hola {me}! ¿Trajiste algo de comer? 😋','¡Hola! Tengo hambre… como siempre 🍩','¡{me}! ¿Vamos por una pizza? 🍕']}];
+const persOf=n=>PERS[n.id%PERS.length];
+const LIKES={husky:'correr en la nieve',tortuga:'comer lechuga despacito',hamster:'girar en mi ruedita',pajaro:'cantar en la mañana',loro:'repetir palabras graciosas',cocodrilo:'nadar en el río',caracol:'pasear después de la lluvia'};
+const FOODS=['la pizza','el helado de fresa','los tacos','el pastel de chocolate','las manzanas','el pollito asado','el sushi','las galletas'];
+const COLORS=['azul','rosado','verde','amarillo','morado','rojo','naranja'];
+const JOKES=['¿Qué le dice un pez a otro? ¡Nada! 🐟','¿Por qué el libro de mate está triste? ¡Porque tiene muchos problemas! 📚','¿Qué hace una abeja en el gimnasio? ¡Zum-ba! 🐝',
+  '¿Qué le dijo el 0 al 8? ¡Qué lindo cinturón! 😂','¿Cómo se despiden los químicos? ¡Ácido un placer! 🧪','¿Qué le dice una iguana a su hermana gemela? ¡Somos iguanitas! 🦎','¿Por qué la escoba está feliz? ¡Porque ba-rrió! 🧹'];
+const fav=(n,list,k)=>list[(n.id*7+k)%list.length];
+const pick=a=>a[Math.random()*a.length|0];
+function chatKind(t){t=t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+  if(/^[\p{Extended_Pictographic}\s‍️]+$/u.test(t))return'emoji';
+  const K=[['boda',/casar|boda|matrimonio/],['cita',/cita|salir|restaur|cenar/],['casa',/casa/],['chiste',/chiste|gracioso|hazme reir/],['jugar',/jug|juego/],
+    ['comida',/comida|comer|hambre/],['color',/color/],['edad',/edad|anos|cuantos|nivel/],['nombre',/nombre|llamas|quien eres/],['triste',/triste|llor|aburrid|me siento mal/],
+    ['gracias',/gracias/],['adios',/adios|chao|bye|nos vemos/],['amor',/te quiero|te amo|lind|bonit|guap|precios/],['amigo',/amig/],
+    ['como',/como estas|que tal|como te va/],['gusta',/gusta|hobby|que haces/],['hola',/hola|buenas|hey|holi/]];
+  for(const [k,re] of K)if(re.test(t))return k;
+  return t.includes('?')?'pregunta':'otro'}
+function opener(n,r){const P=persOf(n);let t=pick(P.hi).replace('{me}',S.name);
+  if(r.mem&&Math.random()<.6)t+=' ¿Comiste '+r.mem+' hoy? 😋';
+  else if(r.p>=6)t+=' Te extrañaba 💕';
+  else if(Math.random()<.5){r.q=pick(['comida','color']);t+=r.q==='comida'?' Oye, ¿cuál es tu comida favorita?':' Oye, ¿cuál es tu color favorito?'}
+  return t}
+// respuesta: [texto, algo que pasa después (ir a la cita, venir a la casa), bonus al responder]
+function npcReply(n,kind,text,r){const P=persOf(n),me=S.name,e=pick(P.e);
+  if(!kind)kind=chatKind(text);
+  const ask=text.includes('?');
+  // "me gusta…": se acuerda de lo que te gusta
+  const lk=!ask&&text.toLowerCase().match(/me (?:gusta|gustan|encanta|encantan)\s+(?:comer\s+)?(.{2,30})/);
+  if(lk){const thing=lk[1].replace(/[.!¡]/g,'').trim();r.mem=thing;r.q='';
+    const pl=/^(las|los|unos|unas)\s|s$/.test(thing)?'n':'';
+    return [pick(['¡Me lo voy a acordar: te gusta'+pl+' '+thing+'! '+e,'¡Qué buen gusto! '+thing.charAt(0).toUpperCase()+thing.slice(1)+' es lo máximo '+e,'¡Ohh, '+thing+'! Algún día lo probamos juntos 😊'])]}
+  if(r.q&&ask)r.q=''; // si le preguntas otra cosa, cambia de tema
+  if(r.q&&['otro',r.q].includes(kind)){const q=r.q;r.q='';const said=text.replace(/[¿?¡!.]/g,'').trim().slice(0,30)||'eso';
+    if(q==='comida'){r.mem=said;return [pick(['¡Mmm, '+said+' suena delicioso! '+e,'¡A mí también me gusta '+said+'! Un día comemos juntos 😋'])]}
+    if(q==='color')return [pick(['¡El '+said+' es precioso! '+e,'¡'+said+'! Muy buena elección 🎨'])];
+    return [pick(['¡Qué bueno saberlo! Gracias por contarme '+e,'Ohh, me alegra que me cuentes 😊'])]}
+  const R={
+    hola:()=>[pick(P.hi).replace('{me}',me)],
+    como:()=>{r.q='dia';return [pick(['¡Muy bien! '+e,'¡Súper feliz de verte! '+e,'Bien, aunque un poquito cansado 😴'])+' ¿Y tú, cómo estás?']},
+    gusta:()=>['Me gusta '+LIKES[n.sp]+' '+e+' ¿Y a ti qué te gusta?'],
+    comida:()=>{r.q='comida';return ['Mi comida favorita es '+fav(n,FOODS,1)+' 😋 ¿Y la tuya?']},
+    color:()=>{r.q='color';return ['Mi color favorito es el '+fav(n,COLORS,3)+' '+e+' ¿Y el tuyo?']},
+    edad:()=>['Estoy en el nivel '+n.lvl+'. ¡Tú vas en el '+S.lvl+'! '+e],
+    nombre:()=>['Me llamo '+n.name+' y soy '+SPECIES[n.sp].n.toLowerCase()+'. Dicen que soy muy '+P.n+' '+e],
+    chiste:()=>[pick(JOKES),null,()=>{S.fun=clamp(S.fun+5)}],
+    jugar:()=>S.energy<15?['Estás muy cansado… duerme un poquito y después jugamos 😴']:['¡Sí! ¡A jugar! '+e,null,()=>{S.fun=clamp(S.fun+10);S.energy=clamp(S.energy-5);gain(3);hop()}],
+    triste:()=>[pick(['¡Oh no! Te mando un abrazo gigante 🤗','No estés triste, yo estoy contigo 💛','¿Quieres un chiste para animarte? 😊']),null,()=>{S.fun=clamp(S.fun+8)}],
+    gracias:()=>[pick(['¡De nada! '+e,'¡Para eso están los amigos! 🤝'])],
+    adios:()=>[pick(['¡Chao, '+me+'! Vuelve pronto 👋','¡Adiós! Fue lindo hablar contigo '+e])],
+    amor:()=>[r.p>=6?pick(['¡Ay, me sonrojas! 💕','Tú también me gustas mucho… 🙈💕']):pick(['¡Jiji, gracias! '+e,'¡Qué lindo eres! 😊'])],
+    amigo:()=>[r.p>=2?'¡Claro que sí! Ya somos amigos 🤝':'Me caes bien. Conversemos más y seremos amigos '+e],
+    emoji:()=>[pick(P.e)+' '+pick(P.e)],
+    pregunta:()=>[pick(['Mmm… buena pregunta 🤔 ¡Creo que sí!','¡Jaja, no sé! ¿Tú qué crees? '+e,'¡Claro que sí! '+e])],
+    cita:()=>{if(S.date===n.id)return ['¡Ya estamos en la cita! 💕'];
+      if(r.p<6)return [P.n==='tímido'?'¿U-una cita? Primero seamos más amigos… 🙈 (Necesitas 3 corazones)':'Mmm… primero seamos más amigos. (Necesitas 3 corazones)'];
+      return [r.date?'¡Otra cita! Vamos al restaurante 🍝':'¡Sí! Nuestra primera cita… ¡vamos al restaurante! 💕',()=>{S.date=n.id;note(S.name+' invitó a '+n.name+' a una cita.');goTo('restaurante')}]},
+    casa:()=>{if(S.guest===n.id)return ['¡Ya estoy en tu casa! 😄'];
+      if(!r.date)return ['Primero invítame a una cita en el restaurante 🙈'];
+      if(r.p<8&&S.spouse!==n.id)return ['Me encantaría… cuando seamos más cercanos. (Necesitas 4 corazones)'];
+      return ['¡Sí! Vamos a tu casa 🏠',()=>{S.guest=n.id;S.visitor=null;note(n.name+' fue a la casa de '+S.name+'.');goTo('home');flash('hearts',1,1600)}]},
+    boda:()=>{if(S.spouse===n.id)return ['¡Ya estamos casados! 💍'];if(S.spouse!=null)return ['Pero… ¡tú ya estás casado!'];
+      if(S.lvl<6)return ['Somos muy jóvenes todavía… (desde el nivel 6)'];if(!r.date)return ['Primero tengamos una cita 🙈'];
+      if(r.p<8)return ['Aún no… conozcámonos más. (Necesitas 4 corazones)'];
+      return ['¡SÍ, acepto! 💍💕',()=>{S.spouse=n.id;S.married=today();gain(25);S.coins+=20;flash('hearts',1,2200);say('¡Nos casamos!');
+        note('¡'+S.name+' se casó con '+n.name+'! Regalo de boda: 20 monedas.');trayKey='';render();save()}]}};
+  if(R[kind])return R[kind]();
+  if(Math.random()<.35){r.q=pick(['comida','color']);return [r.q==='comida'?'Oye, ¿cuál es tu comida favorita? 😋':'Oye, ¿cuál es tu color favorito? 🎨']}
+  return [pick(['¡Jaja, qué divertido! '+e,'¿En serio? Cuéntame más','Me caes muy bien '+e,'¡Qué buena idea!','Jiji, ¿y qué más?'])]}
+function chatGoal(r,n){if(r.p<6)return 'Faltan '+Math.ceil((6-r.p)/2)+' ♥ para invitar a '+n.name+' a una cita.';
+  if(!r.date)return '¡Ya puedes invitar a '+n.name+' a una cita!';
+  if(r.p<8)return 'Faltan '+Math.ceil((8-r.p)/2)+' ♥ para que venga a tu casa.';
+  return S.spouse==null&&S.lvl>=6?'¡Ya puedes preguntarle si va a tu casa o si se quiere casar! 💍':'¡Ya puedes preguntarle si va a tu casa! 🏠'}
+function chatPanel(dead){const n=NPCS[chatWith],r=S.rel[n.id]||{p:0},hs=Math.min(5,r.p/2|0),log=S.chats[n.id]||[],P=persOf(n);
+  const qs=['hola','como','gusta','comida','chiste','jugar','amigo'].concat(r.p>=6?['cita']:[],r.date?['casa']:[],r.date&&r.p>=8&&S.spouse==null?['boda']:[]);
+  return `<div class="chathead"><div class="mini"><svg viewBox="40 30 220 190">${petSVG(n.sp,'happy',MAX_LVL,{wear:n.wear,tint:npcTint(n)})}</svg></div>
+      <div><b>${esc(n.name)}</b> <span class="hearts">${'♥'.repeat(hs)}<span>${'♥'.repeat(5-hs)}</span></span><small class="note">${SPECIES[n.sp].n} · muy ${P.n}</small></div>
+      <button class="btn ghost" data-act="chatClose">Cerrar</button></div>
+    <div class="chat" id="chatLog" aria-live="polite">${log.length?log.map(m=>m.sys?`<p class="sys">${esc(m.t)}</p>`:`<p class="${m.me?'me':'them'}">${esc(m.t)}</p>`).join(''):`<p class="sys">Escríbele algo a ${esc(n.name)} o toca una pregunta.</p>`}
+      ${typing===n.id?`<p class="them typing" aria-label="${esc(n.name)} está escribiendo"><i></i><i></i><i></i></p>`:''}</div>
+    <div class="quick">${qs.map(k=>`<button data-act="say" data-arg="${k}" ${dead||typing!=null?'disabled':''}>${CHAT_Q[k]}</button>`).join('')}</div>
+    <div class="emo">${EMOS.map(x=>`<button data-act="say" data-arg="${x}" aria-label="Enviar ${x}" ${dead||typing!=null?'disabled':''}>${x}</button>`).join('')}</div>
+    <div class="codebox"><input id="chatIn" maxlength="120" placeholder="Escribe un mensaje…" autocomplete="off" aria-label="Mensaje para ${esc(n.name)}" ${dead?'disabled':''}><button class="btn" data-act="say" data-arg="txt" ${dead?'disabled':''}>Enviar</button></div>
+    <p class="note" style="margin-top:6px">💡 ${chatGoal(r,n)}</p>`}
+
+function npcRow(n,dead){const r=S.rel[n.id]||{p:0},hs=Math.min(5,r.p/2|0),t=today();
+  return `<li><div class="mini"><svg viewBox="40 30 220 190">${petSVG(n.sp,'happy',MAX_LVL,{wear:n.wear,tint:npcTint(n)})}</svg></div>
+    <div><b>${esc(n.name)}</b> <small class="note">${SPECIES[n.sp].n} · nivel ${n.lvl}</small> <span class="hearts" title="Amistad">${'♥'.repeat(hs)}<span>${'♥'.repeat(5-hs)}</span></span>
+    <div class="acts" style="margin-top:4px"><button class="btn" style="background:#4c9be8" data-act="chat" data-arg="${n.id}">💬 Chat</button><button class="btn" data-act="greet" data-arg="${n.id}" ${dead||r.g===t?'disabled':''}>${r.g===t?'Ya saludaste':'Saludar'}</button>
+    <button class="btn" data-act="playNpc" data-arg="${n.id}" ${dead||r.j===t||S.energy<15?'disabled':''}>${r.j===t?'Ya jugaron':'Jugar'}</button>
+    <button class="btn ghost" data-act="gift" data-arg="${n.id}" ${dead||S.coins<5?'disabled':''}>Regalo · 5</button>
+    ${S.spouse==null&&r.p>=8&&r.date?`<button class="btn" style="background:#ff5fa2" data-act="marry" data-arg="${n.id}" ${dead||S.lvl<6?'disabled':''}>${S.lvl<6?'Casarse desde nivel 6':'💍 Casarse'}</button>`:''}</div></div></li>`}
+function placeTray(dead){
+  if(view==='salir')return `<div class="placebar"><h3>¿A dónde vamos?</h3><button class="btn ghost" data-go="home">Volver a casa</button></div>
+    <div class="row">${Object.entries(PLACES).map(([k,P])=>`<button class="tile" data-go="${k}"><svg viewBox="0 0 64 64">${P.ic}</svg><span>${P.n}</span><small>${P.d}</small></button>`).join('')}</div>
+    <p class="note" style="margin-top:6px">En cada lugar hay 6 mascotas para saludar, jugar y hacerse amigos. Cambian cada día.</p>`;
+  const P=PLACES[view],L=placeNPCs(view);
+  const acts=PACT.filter(a=>a.pl===view).map(a=>{const rv=a.id==='revivir';
+    const dis=dead?!(rv&&S.deathBy!=='vejez'):(rv||S.coins<(a.p||0)||(a.energy&&S.energy<a.energy)||(a.dye&&S.fur===a.dye)||(a.date&&!onDate()));
+    const sub=a.date&&!onDate()?'Invita a alguien desde el chat':a.go?'Ropa y fondos':rv?(dead?'Hasta 30 monedas':'Solo si se muere'):a.dye&&S.fur===a.dye?'Lo tienes puesto':(a.p?a.p+' monedas':'Gratis');
+    return tile('place',a.id,a.svg,a.n,sub,dis)}).join('');
+  return `<div class="placebar"><h3>${P.n}</h3><span class="acts"><button class="btn ghost" data-go="salir">Otro lugar</button><button class="btn" data-go="home">Volver a casa</button></span></div>
+    ${onDate()?`<div class="flag" style="background:#ffd6e6;margin-bottom:8px">💕 Estás en una cita con <b>${esc(NPCS[S.date].name)}</b>. Pidan la cena romántica. <button class="btn ghost" data-act="chat" data-arg="${S.date}" style="min-height:34px;margin-left:6px">💬 Chat</button></div>`:''}
+    <div class="row">${acts}</div>
+    <h3 style="margin:12px 0 6px">Mascotas en ${P.n.toLowerCase()} (${L.length})</h3>
+    <ul class="friends">${L.map(n=>npcRow(n,dead)).join('')}</ul>
+    <p class="note" style="margin-top:6px">Chatea, saluda, juega y haz regalos para ganar corazones. Con 3 corazones invítalo a una cita; después de la cita, con 4 corazones, pregúntale si va a tu casa o si se quiere casar.</p>`}
+function familyBox(dead){const sp=S.spouse!=null?NPCS[S.spouse]:null;
+  let h=`<b>Familia</b>`;
+  h+=sp?`<p class="note" style="margin:0">💍 Casado con <b>${esc(sp.name)}</b> (${SPECIES[sp.sp].n.toLowerCase()}) desde el ${fmtDate(S.married||today())}. ${S.guest===sp.id?'Ahora está en la casa.':'Para que venga a la casa, pregúntale en el chat "¿Vienes a mi casa?".'}</p>`
+    :`<p class="note" style="margin:0">Todavía no se casa. Sal de casa, chatea con otras mascotas, invita a una a una primera cita en el restaurante y, con 4 corazones (desde el nivel 6), pregúntale "¿Te quieres casar conmigo?".</p>`;
+  if(S.kids.length)h+=`<ul class="friends">${S.kids.map(k=>`<li><div class="mini"><svg viewBox="40 30 220 190">${petSVG(k.sp,'happy',1,{tint:k.tint})}</svg></div><div><b>${esc(k.name)}</b> <small class="note">${SPECIES[k.sp].n} · nació el ${fmtDate(k.birth)}</small></div></li>`).join('')}</ul>`;
+  if(sp&&!dead&&S.kids.length<4)h+=`<div class="codebox"><input id="kName" maxlength="16" placeholder="Nombre del bebé" autocomplete="off" aria-label="Nombre del bebé"><button class="btn" data-act="baby" ${S.lastBaby===today()?'disabled':''}>${S.lastBaby===today()?'Mañana otro bebé':'Tener un bebé'}</button></div>`;
+  return h}
+function deadBox(){const k=S.kids.map((c,i)=>`<button class="btn" data-act="heir" data-arg="${i}">Seguir con ${esc(c.name)}</button>`).join('');
+  if(S.deathBy==='vejez')return `<div class="flag" style="background:#d8d0ff">${esc(S.name)} murió de viejito. Tuvo una vida larga y feliz.</div>
+    ${k?`<p class="note">La historia sigue con uno de sus hijos:</p><div class="acts">${k}</div>`:'<p class="note">No tuvo hijos. En su perfil puedes adoptar otra mascota.</p>'}`;
+  return `<div class="flag" style="background:#ffd6d0">${esc(S.name)} se murió por falta de cuidados. ¡Llévalo rápido al hospital para salvarlo!</div>
+    <div class="acts">${view==='hospital'?'':'<button class="btn" data-go="hospital">Ir al hospital</button>'}${k}</div>`}
 // ================= Dibujo =================
 function mood(){if(S.dead)return'dead';if(S.sleeping)return'sleep';const m=Math.min(S.hunger,S.fun,S.clean,S.health);
   return S.health<35?'sick':m<30?'sad':m>65?'happy':'ok'}
@@ -529,7 +892,7 @@ function petSVG(sp,m,lvl,o={}){
   const food=o.food?`<g transform="translate(${126+fx0} ${150+fy0}) scale(.75)">${o.food}</g>`:'';
   const foam=o.foam?[[110,120],[150,100],[190,130],[124,170],[176,176],[150,150],[96,160],[204,160]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${12+i%3*5}" fill="#fff" opacity=".9" stroke="#a9d8ea" stroke-width="2"/>`).join(''):'';
   return `<g transform="translate(150 200) scale(${sc}) translate(-150 -200)"><ellipse cx="150" cy="202" rx="70" ry="8" fill="#2f3a22" opacity=".18"/>
-    <g ${o.id?'id="pet" class="'+m+(o.cls?' '+o.cls:'')+'"':''}>${d.body}${face}${clothes}${food}${foam}</g></g>`;
+    <g ${o.id?'id="pet" class="'+m+(o.cls?' '+o.cls:'')+'"':''}>${o.tint?`<g style="filter:${o.tint}">${d.body}</g>`:d.body}${face}${clothes}${food}${foam}</g></g>`;
 }
 function roomSVG(room,o={}){
   const R=ROOMS[room]&&ROOMS[room].wall?ROOMS[room]:ROOMS[(S&&ROOMS[S.room]&&S.room)||'cocina'],wl=o.wall&&WALLS[o.wall];
@@ -539,35 +902,37 @@ function roomSVG(room,o={}){
   for(let i=0;i<(o.poops||0);i++){const x=30+i*28;s+=`<path d="M${x} 246c-10 0-12-6-6-9-4-4 2-9 6-8 0-4 8-4 8 1 6 0 6 6 2 8 5 3 2 8-10 8z" fill="#8a5a3b" stroke="#2f3a22" stroke-width="2"/>`}
   const v=o.visitor;
   s+=`<g transform="translate(${v?-48:0} 20)">${petSVG(o.species,o.mood,o.lvl,o)}</g>`;
-  if(v)s+=`<g transform="translate(222 222) scale(.62) translate(-150 -200)">${petSVG(v.sp,o.sleeping?'sleep':'happy',v.lvl,{wear:v.wear})}</g>
+  if(v)s+=`<g transform="translate(222 222) scale(.62) translate(-150 -200)">${petSVG(v.sp,o.sleeping?'sleep':o.dead?'sad':'happy',v.lvl,{wear:v.wear,tint:v.hue!=null?npcTint(v):''})}</g>
     <text x="222" y="252" text-anchor="middle" font-size="13" font-weight="600" fill="#2f3a22" font-family="Fredoka">${esc(v.name)}</text>`;
+  (o.kids||[]).forEach((k,i)=>{const [x,y]=KPOS[i];s+=`<g transform="translate(${x} ${y}) scale(${kidScale(k)}) translate(-150 -200)">${petSVG(k.sp,o.sleeping?'sleep':o.dead?'sad':'happy',1,{tint:k.tint})}</g>`});
   if(o.crown)s+=`<path d="M126 56l8 14 16-14 16 14 8-14v22h-48z" fill="#ffc531" stroke="#2f3a22" stroke-width="3" stroke-linejoin="round"/>`;
   if(o.hearts)s+=[[118,70],[150,52],[184,68]].map(([x,y],i)=>`<g class="steam" style="animation-delay:${i*.2}s">${heart(x+(v?-48:0),y,'#ff5fa2')}</g>`).join('');
   if(o.sleeping)s+=`<rect width="300" height="260" fill="#0d1230" opacity=".5"/><text x="210" y="80" font-size="24" fill="#fff" font-family="Fredoka">z Z</text>`;
-  if(o.dead)s+=`<text x="150" y="40" text-anchor="middle" font-size="18" fill="#2f3a22" font-family="Fredoka">Descansa en paz</text>`;
+  if(o.dead)s+=`<text x="150" y="40" text-anchor="middle" font-size="18" fill="#2f3a22" font-family="Fredoka">${S&&S.deathBy!=='vejez'?'¡Necesita un doctor!':'Descansa en paz'}</text>`;
   return s;
 }
 const sceneOpts=()=>({species:S.species,mood:mood(),lvl:S.lvl,wear:S.wear,wall:S.wear.wall,poops:S.poops,sleeping:S.sleeping,dead:S.dead,
-  crown:S.lvl>=MAX_LVL&&!S.dead&&!S.wear.head&&S.visitor===null&&!eff('big'),food:fx.food,foam:fx.foam,id:true,hearts:fx.hearts,paint:fx.paint,
-  size:eff('big')?1.3:eff('tiny')?.6:1,cls:['green','rainbow'].filter(eff).join(' '),visitor:S.visitor!==null?S.friends[S.visitor]:null});
+  crown:S.lvl>=MAX_LVL&&!S.dead&&!S.wear.head&&!comp()&&!eff('big'),food:fx.food,foam:fx.foam,id:true,hearts:fx.hearts,paint:fx.paint,
+  size:eff('big')?1.3:eff('tiny')?.6:1,cls:['green','rainbow'].filter(eff).join(' '),visitor:comp(),tint:myTint(),kids:S.kids,npcH:fx.npcH});
 const eff=k=>S.effects[k]>Date.now();
 
 // ================= Render =================
 let sceneKey='',trayKey='',shopTab='head',kTab='refri';
-function draw(force){const o=sceneOpts(),k=JSON.stringify([view,o.mood,o.wear,o.poops,o.sleeping,o.dead,o.lvl,!!o.food,!!o.foam,o.size,o.cls,S.visitor,o.visitor&&o.visitor.name,!!o.hearts,o.paint,!!fx.noBall,S.tools]);
-  if(force||k!==sceneKey){$('scene').innerHTML=roomSVG(view,o);sceneKey=k}}
+function draw(force){const o=sceneOpts(),k=JSON.stringify([view,o.mood,o.wear,o.poops,o.sleeping,o.dead,o.lvl,!!o.food,!!o.foam,o.size,o.cls,S.visitor,o.visitor&&o.visitor.name,!!o.hearts,o.paint,!!fx.noBall,S.tools,S.spouse,S.kids.length,o.tint,fx.npcH,today(),S.guest,S.date]);
+  if(force||k!==sceneKey){$('scene').innerHTML=PLACES[view]?placeSVG(view,o):view==='salir'?mapSVG(o):roomSVG(view,o);sceneKey=k}}
 function render(){
   $('start').hidden=!!S;$('game').hidden=!S;if(!S)return;
   const max=S.lvl>=MAX_LVL;
   $('tName').textContent=S.name;$('lvl').textContent=S.lvl;
-  $('tSub').textContent=(S.dead?'Fin':STAGE(S.lvl))+' · nivel '+S.lvl+' de 24';
+  $('tSub').textContent=(S.dead?'Fin':isOld()?'Anciano':STAGE(S.lvl))+' · nivel '+S.lvl+' de 24';
   $('ring').setAttribute('stroke-dasharray',(max?100:S.xp/need(S.lvl)*100).toFixed(1)+' 100');
   $('coins').textContent=S.coins;
   $('meters').innerHTML=STATS.slice(0,4).map(x=>{const v=Math.round(S[x.id]);return `<div class="m" title="${x.l}: ${v}%" role="meter" aria-label="${x.l}" aria-valuenow="${v}" aria-valuemin="0" aria-valuemax="100"><svg viewBox="0 0 24 24" style="color:${x.c}">${x.ic}</svg><span class="bar"><i style="width:${v}%;background:${v<20?'#d6342a':x.c}"></i></span></div>`}).join('');
   $('mood').textContent=S.name+': '+({happy:'feliz',ok:'tranquilo',sad:'triste',sick:'enfermo',sleep:'durmiendo',dead:'ya no está'})[mood()];
   draw();renderNav();renderTray();
 }
-function renderNav(){$('nav').innerHTML=Object.entries(ROOMS).map(([k,r])=>`<button data-v="${k}" aria-current="${view===k}"><svg viewBox="0 0 24 24">${r.ic}</svg>${r.n}</button>`).join('');$('friendsBtn').setAttribute('aria-pressed',view==='amigos')}
+function renderNav(){$('nav').innerHTML=Object.entries(ROOMS).map(([k,r])=>`<button data-v="${k}" aria-current="${view===k}"><svg viewBox="0 0 24 24">${r.ic}</svg>${r.n}</button>`).join('');$('friendsBtn').setAttribute('aria-pressed',view==='amigos');
+  const out=view==='salir'||!!PLACES[view];$('outBtn').setAttribute('aria-pressed',out);$('outL').textContent=out?'Volver a casa':'Salir de casa'}
 const tile=(act,arg,svg,label,sub,dis)=>`<button class="tile${sub===null?' wide':''}" data-act="${act}" data-arg="${arg||''}" ${dis?'disabled':''}><svg viewBox="0 0 64 64">${svg}</svg><span>${label}</span>${sub!=null?`<small>${sub}</small>`:''}</button>`;
 const IC={soap:'<rect x="10" y="22" width="44" height="28" rx="12" fill="#ff8fb1" stroke="#2f3a22" stroke-width="3"/><circle cx="20" cy="16" r="6" fill="#fff" stroke="#a9d8ea" stroke-width="2"/><circle cx="36" cy="12" r="4" fill="#fff" stroke="#a9d8ea" stroke-width="2"/>',
   med:'<rect x="10" y="16" width="44" height="36" rx="6" fill="#fff" stroke="#2f3a22" stroke-width="3"/><path d="M32 24v20M22 34h20" stroke="#e6261f" stroke-width="6"/>',
@@ -576,9 +941,11 @@ const IC={soap:'<rect x="10" y="22" width="44" height="28" rx="12" fill="#ff8fb1
   ball:'<circle cx="32" cy="32" r="22" fill="#e6261f" stroke="#2f3a22" stroke-width="3"/><path d="M10 32h44M32 10c8 8 8 36 0 44" stroke="#fff" stroke-width="3" fill="none"/>',
   fruit:'<circle cx="24" cy="38" r="14" fill="#e6261f" stroke="#2f3a22" stroke-width="3"/><circle cx="42" cy="26" r="12" fill="#ff8a1f" stroke="#2f3a22" stroke-width="3"/><path d="M24 24c0-4 2-6 4-7" stroke="#2f3a22" stroke-width="3" fill="none"/>'};
 function renderTray(){
-  const k=JSON.stringify([view,shopTab,kTab,S.fridge,S.tools,S.coins,S.owned,S.wear,S.sleeping,S.dead,S.name,S.birth,view==='perfil'?[S.lvl,Math.floor(S.xp),S.log[0],Math.round(S.health)]:0,view==='amigos'?[S.friends,S.visitor,S.lvl]:0]);
-  if(k===trayKey)return;const t=$('tray');if(t.contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return;
+  const k=JSON.stringify([view,shopTab,kTab,S.fridge,S.tools,S.coins,S.owned,S.wear,S.sleeping,S.dead,S.name,S.birth,view==='perfil'?[S.lvl,Math.floor(S.xp),S.log[0],Math.round(S.health)]:0,view==='amigos'?[S.friends,S.visitor,S.lvl]:0,
+    S.rel,S.spouse,S.kids,S.lastBaby,S.fur,S.deathBy,S.energy<15,S.energy<10,S.lvl>=6,isOld(),today(),S.guest,S.date,chatWith,chatWith!=null?S.chats[chatWith]:0,typing]);
+  if(k===trayKey)return;const t=$('tray');const ae=document.activeElement,keep=ae&&ae.id==='chatIn'?ae.value:null;if(t.contains(ae)&&ae.tagName==='INPUT'&&keep===null)return;
   trayKey=k;const dead=S.dead;let h='';
+  if(view==='salir'||PLACES[view])h=placeTray(dead);
   if(view==='cocina'){
     h=`<div class="tabs">${[['refri','Refri'],['super','Súper'],['cocinar','Cocinar']].map(([k,l])=>`<button data-ktab="${k}" aria-pressed="${kTab===k}">${l}</button>`).join('')}</div>`;
     if(kTab==='refri'){const ids=Object.keys(FD).filter(id=>S.fridge[id]>0);
@@ -600,8 +967,8 @@ function renderTray(){
   if(view==='tienda'){
     h=`<div class="tabs">${Object.entries(SLOTS).map(([s,l])=>`<button data-tab="${s}" aria-pressed="${shopTab===s}">${l}</button>`).join('')}</div><div class="items">`+
     ITEMS.filter(i=>i.slot===shopTab).map(i=>{const own=S.owned.includes(i.id),on=S.wear[i.slot]===i.id;
-      const prev=i.slot==='wall'?`<svg viewBox="0 0 300 260">${roomSVG('juegos',{species:S.species,mood:'happy',lvl:MAX_LVL,wear:S.wear,wall:i.id})}</svg>`
-        :`<svg viewBox="40 30 220 190">${petSVG(S.species,'happy',MAX_LVL,{wear:{...S.wear,[i.slot]:i.id}})}</svg>`;
+      const prev=i.slot==='wall'?`<svg viewBox="0 0 300 260">${roomSVG('juegos',{species:S.species,mood:'happy',lvl:MAX_LVL,wear:S.wear,wall:i.id,tint:myTint()})}</svg>`
+        :`<svg viewBox="40 30 220 190">${petSVG(S.species,'happy',MAX_LVL,{wear:{...S.wear,[i.slot]:i.id},tint:myTint()})}</svg>`;
       return `<div class="item${on?' on':''}"><div class="mini">${prev}</div><b>${i.n}</b><button class="btn" data-buy="${i.id}" ${!own&&S.coins<i.p||dead?'disabled':''}>${on?'Quitar':own?'Usar':'Comprar · '+i.p}</button></div>`}).join('')+'</div>';
   }
   if(view==='venenos')h=`<h3>Venenos y pociones</h3><div class="row">${POTIONS.map(p=>tile('drink',p.id,bottle(p.c),p.n,p.p+' monedas',dead||S.coins<p.p)).join('')}</div><p class="note" style="margin-top:8px">Unas ayudan y otras son bromas que duran un rato. El veneno verde lo enferma un poco: cúralo en el baño.</p>`;
@@ -629,16 +996,22 @@ function renderTray(){
       <div class="stat"><div class="l"><span>Salud</span><span>${Math.round(S.health)}%</span></div><div class="bar"><i style="width:${S.health}%;background:#c06bd6"></i></div></div>
       <div class="two"><input id="pName" maxlength="16" value="${esc(S.name)}" aria-label="Nombre"><input id="pBirth" type="date" max="${today()}" value="${esc(S.birth)}" aria-label="Fecha de nacimiento"></div>
       <div class="acts"><button class="btn" data-act="saveProf">Guardar cambios</button><button class="btn ghost" data-act="reset" id="resetB">Adoptar otra mascota</button></div>
+      ${isOld()&&!dead?'<div class="flag" style="background:#d8d0ff">Ya es anciano: su salud baja de a poco. Si tiene hijos, la historia podrá seguir con ellos.</div>':''}
+      ${familyBox(dead)}
       <ul class="log">${S.log.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>
       <p class="note">El progreso se guarda en este navegador. En su cumpleaños recibe ${BDAY_GIFT} monedas.</p></div>`;
   }
-  t.innerHTML=h;
+  if(dead&&!(view==='hospital'&&S.deathBy!=='vejez'))h=deadBox()+(view==='perfil'?h:'');
+  else if(dead)h=deadBox()+h;
+  if(S.guest!=null&&ROOMS[view]&&!dead){const g=NPCS[S.guest];h=`<div class="placebar guest"><span>🏠 <b>${esc(g.name)}</b> está de visita</span><span class="acts"><button class="btn ghost" data-act="chat" data-arg="${g.id}">💬 Chat</button><button class="btn ghost" data-act="byeGuest">Despedir</button></span></div>`+h}
+  if(chatWith!=null)h=chatPanel(dead);
+  t.innerHTML=h;if(keep!==null&&$('chatIn')){const i=$('chatIn');i.value=keep;i.focus({preventScroll:true})}scrollChat();
 }
 
 // ================= Minijuego: lluvia de frutas =================
 const G={};const cv=$('cv'),ctx=cv.getContext('2d'),GW=300,GH=400;
 function openGame(){$('over').hidden=false;$('gInfo').textContent='';$('gGo').hidden=false;$('gGo').textContent='Empezar';
-  const img=new Image();img.src='data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="40 30 220 190">${petSVG(S.species,'happy',MAX_LVL,{wear:S.wear})}</svg>`);
+  const img=new Image();img.src='data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="40 30 220 190">${petSVG(S.species,'happy',MAX_LVL,{wear:S.wear,tint:myTint()})}</svg>`);
   G.img=img;G.px=GW/2;G.items=[];G.run=false;const dpr=Math.min(2,window.devicePixelRatio||1);cv.width=GW*dpr;cv.height=GH*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
   img.onload=()=>gDraw();gDraw();$('gGo').focus()}
 function startRun(){Object.assign(G,{run:true,t:0,spawn:0,score:0,lives:3,items:[],last:performance.now()});$('gGo').hidden=true;requestAnimationFrame(gLoop)}
@@ -680,14 +1053,17 @@ $('adopt').addEventListener('submit',e=>{e.preventDefault();const n=$('aName').v
 
 // ================= Eventos del juego =================
 $('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;view=b.dataset.v;if(ROOMS[view].wall)S.room=view;render();save()});
-$('scene').addEventListener('click',e=>{if(S&&!anim&&e.target.closest('#pet'))ACT.pet()});
+$('scene').addEventListener('click',e=>{if(!S||anim)return;const pl=e.target.closest('[data-place]');if(pl)return goTo(pl.dataset.place);if(e.target.closest('#pet'))ACT.pet()});
+$('outBtn').addEventListener('click',()=>{ACT.goOut();if(view==='salir')$('tray').scrollIntoView({block:'nearest'})});
 $('who').addEventListener('click',()=>{view=view==='perfil'?S.room:'perfil';render()});
 $('friendsBtn').addEventListener('click',()=>{view=view==='amigos'?S.room:'amigos';render();if(view==='amigos')$('tray').scrollIntoView({block:'nearest'})});
-$('tray').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='fCode'){ACT.addFriend();render();save()}});
+$('tray').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='fCode'){ACT.addFriend();render();save()}
+  if(e.key==='Enter'&&e.target.id==='chatIn'){e.preventDefault();ACT.say('txt');render();save()}});
 let armed=false;
 $('tray').addEventListener('click',e=>{
   const tb=e.target.closest('[data-tab]');if(tb){shopTab=tb.dataset.tab;renderTray();return}
   const kt=e.target.closest('[data-ktab]');if(kt){kTab=kt.dataset.ktab;renderTray();return}
+  const go=e.target.closest('[data-go]');if(go){goTo(go.dataset.go);return}
   if(anim)return; // la mano está ocupada
   const by=e.target.closest('[data-buy]');
   if(by&&!by.disabled){const i=IT[by.dataset.buy],own=S.owned.includes(i.id);
