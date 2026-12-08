@@ -96,6 +96,9 @@ input{font:16px Fredoka,sans-serif;padding:9px 12px;border-radius:12px;border:2p
 .quick button:disabled,.emo button:disabled{opacity:.45;cursor:default}
 @keyframes blink{0%,100%{opacity:.7}50%{opacity:.12}}.blink{animation:blink 1.2s ease-in-out infinite}
 @media(prefers-reduced-motion:reduce){.blink{animation:none}}
+.fbtn.dot{position:relative}.fbtn.dot::after{content:'';position:absolute;top:2px;right:2px;width:12px;height:12px;border-radius:50%;background:#e6261f;border:2px solid #fff}
+#pet{transform-box:fill-box;transform-origin:50% 90%}
+.login{margin-top:16px;padding:12px;border:2px dashed var(--line);border-radius:14px;text-align:left}.login .two{margin:8px 0}
 .fbtn{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:22px;border:0;background:var(--acc);color:#2a1a17;font-weight:700;font-size:15px;cursor:pointer;box-shadow:0 4px 0 #c89412}
 .cloud{margin-right:auto;align-self:center;font-size:13px;font-weight:600;color:var(--muted);background:var(--line);border-radius:14px;padding:4px 10px}.cloud[data-st=on]{color:#23805f}.cloud[data-st=err]{color:#d6342a}
 .fbtn svg{width:22px;height:22px}.fbtn[aria-pressed=true]{background:var(--ink);color:var(--bg);box-shadow:none}
@@ -157,6 +160,9 @@ input{font:16px Fredoka,sans-serif;padding:9px 12px;border-radius:12px;border:2p
     <h1>Esta es tu mascota virtual: cuídala y llega al nivel 24</h1>
     <p class="sub" id="startSub">Elige qué animal quieres cuidar.</p>
     <div class="pick" id="pick"></div>
+    <div class="login" id="login"><b>¿Ya tienes cuenta?</b> Entra y vuelve a tu mascota:
+      <div class="two"><input id="stU" maxlength="20" placeholder="Usuario (ej: toby)" autocomplete="username" aria-label="Usuario"><input id="stP" type="password" maxlength="30" placeholder="Clave" autocomplete="current-password" aria-label="Clave"></div>
+      <button class="btn" type="button" id="stGo">Entrar</button><p class="err" id="stMsg" role="alert"></p></div>
     <form class="adopt" id="adopt" hidden novalidate>
       <div class="mini"><svg viewBox="40 30 220 190" id="adoptPic" aria-hidden="true"></svg></div>
       <div>
@@ -351,11 +357,11 @@ const POTIONS=[ // ef: efecto temporal (segundos)
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const fresh=(sp,name,birth)=>({species:sp,name,birth,born:Date.now(),last:Date.now(),sleeping:false,dead:false,poops:0,
   hunger:80,fun:80,energy:80,clean:90,health:100,lvl:1,xp:0,coins:START_COINS,owned:[],wear:{},room:'cocina',bdayYear:0,log:[],friends:[],effects:{},visitor:null,fridge:{...START_FRIDGE},tools:['sarten'],
-  rel:{},spouse:null,married:'',kids:[],lastBaby:'',fur:'natural',tint:'',oldAt:0,deathBy:null,guest:null,date:null,chats:{}});
+  rel:{},spouses:[],home:null,married:'',kids:[],lastBaby:'',fur:'natural',tint:'',oldAt:0,deathBy:null,guest:null,date:null,chats:{}});
 function load(){let s=null;try{s=JSON.parse(localStorage.getItem(KEY))||JSON.parse(localStorage.getItem(OLD))}catch(e){}return fix(s)}
 function fix(s){if(!s||!SPECIES[s.species])return null;
   s.coins??=START_COINS;s.owned??=[];s.wear??={};s.birth??=today();s.room??='cocina';s.name||=SPECIES[s.species].n;s.bdayYear??=0;s.log??=[];s.friends??=[];s.effects??={};s.visitor??=null;s.fridge??={...START_FRIDGE};s.tools??=['sarten'];
-  s.rel??={};s.spouse??=null;s.married??='';s.kids??=[];s.lastBaby??='';s.fur??='natural';s.tint??='';s.deathBy??=(s.dead?'salud':null);
+  s.rel??={};s.spouses??=(s.spouse!=null?[s.spouse]:[]);delete s.spouse;s.home??=null;s.married??='';s.kids??=[];s.lastBaby??='';s.fur??='natural';s.tint??='';s.deathBy??=(s.dead?'salud':null);
   s.oldAt??=0;s.guest??=null;s.date??=null;s.chats??={};if(s.lvl>=MAX_LVL&&!s.oldAt)s.oldAt=Date.now()+OLD_AGE;return s}
 
 // ================= Amigos: códigos =================
@@ -374,11 +380,12 @@ const save=()=>{if(S)S.savedAt=Date.now();try{S?localStorage.setItem(KEY,JSON.st
 // Cada jugador entra sin cuenta (anónimo) y su partida se guarda en la tabla "partidas".
 // La llave "publishable" está hecha para ir en el navegador: el candado (RLS) deja que cada uno vea solo su partida.
 const SB_URL='https://drqrslfeavexwndupjon.supabase.co',SB_KEY='sb_publishable_96HwGVGQVCDgKR_bDl42Ew_hdGWD-ss';
+let llevarLink='',fchat=null,fmsgs={},fpoll=0,unread={},online={},acct={user:null,msg:''}; // link para llevar la mascota a otra compu
 const cloud={sb:null,uid:null,code:null,state:'off',last:0,busy:false,pending:false};
 function setCloud(st){cloud.state=st;const b=$('cloud');if(!b)return;b.dataset.st=st;
   b.textContent={off:'☁️ Sin nube',sync:'☁️ Guardando…',on:'☁️ Guardado en la nube',err:'☁️ Sin conexión'}[st]}
 function cloudSave(force){if(!cloud.uid)return;if(cloud.busy){if(force)cloud.pending=true;return}
-  if(!force&&Date.now()-cloud.last<10000)return;cloud.last=Date.now();cloud.busy=true;setCloud('sync');
+  if(!force&&Date.now()-cloud.last<5000)return;cloud.last=Date.now();cloud.busy=true;setCloud('sync');
   const row={user_id:cloud.uid,datos:S||{savedAt:Date.now()},nombre:S?S.name:null,nivel:S?S.lvl:null,actualizado:new Date().toISOString()};
   cloud.sb.from('partidas').upsert(row).then(({error})=>{cloud.busy=false;if(error)console.warn('Nube:',error.message);setCloud(error?'err':'on');
     if(cloud.pending){cloud.pending=false;cloudSave(true)}},()=>{cloud.busy=false;setCloud('err')});
@@ -390,10 +397,57 @@ async function claimCode(){if(!S||cloud.code)return;
   if(data){cloud.code=data.codigo}else for(let i=0;i<60&&!cloud.code;i++){const d=i<40?2:3,c=String(10**(d-1)+Math.floor(Math.random()*9*10**(d-1)));
     const {error}=await cloud.sb.from('codigos').insert({codigo:c,user_id:cloud.uid,mascota:looks()});
     if(!error)cloud.code=c;else if(error.code!=='23505'){console.warn('Código:',error.message);break}}
-  if(cloud.code){trayKey='';render();refreshFriends()}}
+  if(cloud.code){trayKey='';render();refreshFriends();checkInbox()}}
 async function findCode(c){const {data,error}=await cloud.sb.from('codigos').select('mascota').eq('codigo',c).maybeSingle();
   const m=data&&data.mascota;if(error||!m||!SPECIES[m.sp])return null;const wear={};['head','eyes','neck'].forEach(k=>{if(CLOTHES.some(x=>x.id===m.wear?.[k]))wear[k]=m.wear[k]});
   return {code:c,num:c,sp:m.sp,lvl:Math.max(1,Math.min(MAX_LVL,m.lvl|0)),wear,name:String(m.name||'Amigo').slice(0,16)}}
+// ===== Chat de verdad con amigos (tabla "mensajes") =====
+async function loadMsgs(num){if(!cloud.code||!/^\d+$/.test(num))return;const me=cloud.code;
+  const {data,error}=await cloud.sb.from('mensajes').select('id,de,texto').or(`and(de.eq.${me},para.eq.${num}),and(de.eq.${num},para.eq.${me})`).order('id',{ascending:false}).limit(40);
+  if(error)return console.warn('Chat:',error.message);const L=data.reverse(),old=fmsgs[num];fmsgs[num]=L;
+  const f=S&&S.friends.find(x=>x.num===num);if(f&&L.length)f.seen=Math.max(f.seen||0,L.at(-1).id);delete unread[num];$('friendsBtn').classList.toggle('dot',Object.keys(unread).length>0);
+  if(!old||old.length!==L.length||old.at(-1)?.id!==L.at(-1)?.id){trayKey='';render();scrollChat()}}
+async function checkInbox(){if(!cloud.code||!S)return;
+  const {data}=await cloud.sb.from('mensajes').select('id,de').eq('para',cloud.code).order('id',{ascending:false}).limit(50);if(!data)return;
+  let ch=false;
+  // si alguien que no tienes de amigo te escribe, se agrega solo
+  for(const c of [...new Set(data.map(m=>m.de))])if(!S.friends.some(x=>x.num===c)){const nf=await findCode(c);if(nf){S.friends.push({...nf,played:''});note(nf.name+' te escribió y ahora es tu amigo.');ch=true;save()}}for(const m of data){const f=S.friends.find(x=>x.num===m.de);if(f&&m.id>(f.seen||0)&&fchat!==m.de&&!unread[m.de]){unread[m.de]=1;ch=true}}
+  $('friendsBtn').classList.toggle('dot',Object.keys(unread).length>0);if(ch){trayKey='';render();say('💬 ¡Tienes un mensaje nuevo!')}}
+setInterval(()=>{if(!document.hidden)checkInbox()},20000);
+// ===== Jugar juntos en vivo: cada jugador avisa dónde está y ve dónde están sus amigos =====
+const onl=f=>f&&f.num&&online[f.num],where=p=>PLACES[p.lugar]?'en '+PLACES[p.lugar].n.toLowerCase():'en su casa';
+async function pingPresence(){if(!cloud.code||!S||document.hidden)return;
+  const {error}=await cloud.sb.from('presencia').upsert({user_id:cloud.uid,codigo:cloud.code,lugar:PLACES[view]?view:'casa',mascota:looks(),visto:new Date().toISOString()});if(error)return console.warn('Presencia:',error.message);
+  const nums=S.friends.filter(x=>x.num).map(x=>x.num);if(!nums.length)return;
+  const {data}=await cloud.sb.from('presencia').select('codigo,lugar,mascota').in('codigo',nums).gt('visto',new Date(Date.now()-25000).toISOString());
+  const o={};for(const p of data||[])o[p.codigo]=p;const sig=x=>JSON.stringify(Object.keys(x).sort().map(k=>[k,x[k].lugar]));
+  if(sig(o)!==sig(online)){const before=online;online=o;for(const k in o)if(PLACES[view]&&o[k].lugar===view&&(!before[k]||before[k].lugar!==view)){const fr=S.friends.find(x=>x.num===k);if(fr)say('🟢 ¡'+fr.name+' llegó aquí!')}
+    trayKey=sceneKey='';render()}}
+setInterval(pingPresence,6000);
+// ===== Cuentas: usuario y clave (por dentro Supabase usa un correo inventado) =====
+const ACC_DOM='@jugadores.mascotin.app',userMail=u=>u.toLowerCase()+ACC_DOM,userPass=p=>'mascotin-'+p+'-mv';
+function setAcct(session){const e=session&&session.user&&session.user.email;acct.user=e&&e.endsWith(ACC_DOM)?e.slice(0,-ACC_DOM.length):null}
+function readAcct(w){const u=($(w+'U')?.value||'').trim(),p=$(w+'P')?.value||'';
+  if(!/^[a-zA-Z0-9_.-]{3,20}$/.test(u)){acct.msg='El usuario debe tener de 3 a 20 letras o números, sin espacios.';return null}
+  if(p.length<3){acct.msg='La clave debe tener al menos 3 letras o números.';return null}return [userMail(u),userPass(p),u.toLowerCase()]}
+function acctDone(ok){if(ok){acct.msg='';if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();trayKey='';render()}
+  for(const id of ['acMsg','stMsg']){const m=$(id);if(m)m.textContent=acct.msg}}
+async function acctCreate(){const a=readAcct('ac');if(!a)return acctDone();if(!cloud.uid){acct.msg='Necesitas internet.';return acctDone()}
+  acct.msg='Creando cuenta…';acctDone();
+  const {error}=await cloud.sb.auth.updateUser({email:a[0],password:a[1]});
+  if(error){acct.msg=/already|registered|exists/i.test(error.message)?'Ese usuario ya existe. Elige otro.':'No se pudo: '+error.message;return acctDone()}
+  acct.user=a[2];note('Creaste la cuenta "'+a[2]+'".');say('¡Cuenta creada! 🎉');cloudSave(true);acctDone(true)}
+async function acctLogin(w){const a=readAcct(w);if(!a)return acctDone();if(!cloud.sb){acct.msg='Necesitas internet.';return acctDone()}
+  acct.msg='Entrando…';acctDone();
+  const {data,error}=await cloud.sb.auth.signInWithPassword({email:a[0],password:a[1]});
+  if(error){acct.msg='Usuario o clave incorrectos.';return acctDone()}
+  cloud.uid=data.user.id;cloud.code=null;acct.user=a[2];unread={};fchat=null;
+  const {data:row}=await cloud.sb.from('partidas').select('datos').eq('user_id',cloud.uid).maybeSingle();const s2=row&&row.datos&&fix(row.datos);
+  if(s2){S=s2;view=S.room;catchUp();checkBday();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}else if(S)cloudSave(true);
+  sceneKey='';setCloud('on');acctDone(true);if(S){say(s2?'¡Hola de nuevo! Volví 😄':'¡Listo! Guardé mi partida en tu cuenta');claimCode()}scrollTo(0,0)}
+async function acctLogout(){if(!cloud.sb)return;cloudSave(true);await cloud.sb.auth.signOut();acct.user=null;S=null;cloud.uid=null;cloud.code=null;unread={};fchat=null;
+  try{localStorage.removeItem(KEY)}catch(e){}sceneKey=trayKey='';render();scrollTo(0,0);
+  const r=await cloud.sb.auth.signInAnonymously();if(!r.error)cloud.uid=r.data.session.user.id}
 // los amigos con código de números se actualizan solos (ropa y nivel nuevos)
 async function refreshFriends(){if(!S)return;let ch=false;for(const f of S.friends)if(f.num){const n=await findCode(f.num);if(n){Object.assign(f,n);ch=true}}if(ch){trayKey=sceneKey='';render();save()}}
 async function cloudInit(){try{
@@ -401,7 +455,15 @@ async function cloudInit(){try{
   cloud.sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'mascota-auth'}});
   let {data:{session}}=await cloud.sb.auth.getSession();
   if(!session){const r=await cloud.sb.auth.signInAnonymously();if(r.error)throw r.error;session=r.data.session}
-  cloud.uid=session.user.id;
+  cloud.uid=session.user.id;setAcct(session);
+  // ¿Llegó con un link de "llevar a otra compu"?
+  const lp=new URLSearchParams(location.search).get('llevar');
+  if(lp){history.replaceState(null,'',location.pathname);
+    if(!S||confirm('Esta compu ya tiene a '+S.name+'. ¿Cambiarla por la mascota que viene en el link?')){
+      const {data:d,error:e2}=await cloud.sb.rpc('tomar_traslado',{c:lp});const s2=!e2&&d&&fix(d);
+      if(s2){S=s2;S.savedAt=Date.now();view=S.room;catchUp();sceneKey=trayKey='';try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+        render();say('¡Llegué a esta compu!');setCloud('on');cloudSave(true);cloud.code=null;claimCode();return}
+      alert('Ese link ya se usó o pasaron más de 30 minutos. Pide uno nuevo en la otra compu.')}}
   const {data,error}=await cloud.sb.from('partidas').select('datos').eq('user_id',cloud.uid).maybeSingle();if(error)throw error;
   const remote=data&&data.datos; // si la nube tiene una partida más nueva, la usamos
   if(remote&&(remote.savedAt||0)>((S&&S.savedAt)||0)){S=fix(remote);if(S){view=S.room;catchUp();checkBday()}sceneKey=trayKey='';
@@ -444,12 +506,22 @@ function step(ms){
   if(S.health<=0){S.dead=true;S.sleeping=false;S.deathBy=old?'vejez':'salud';
     note(old?S.name+' murió de viejito.':S.name+' se murió. Llévalo al hospital.')}
 }
-function catchUp(){let gap=Date.now()-S.last;while(gap>0){const c=Math.min(gap,60000);step(c);gap-=c}S.last=Date.now()}
+// Pausa: mientras no estás jugando, el tiempo no corre para tu mascota (no le da hambre ni se muere)
+function catchUp(){const gap=Date.now()-(S.last||Date.now());if(gap>0){if(S.oldAt)S.oldAt+=gap;for(const k of S.kids)k.born+=gap}S.last=Date.now()}
 function checkBday(){const y=new Date().getFullYear();if(isBday()&&S.bdayYear!==y){S.bdayYear=y;S.coins+=BDAY_GIFT;note('¡Feliz cumpleaños, '+S.name+'! Regalo: '+BDAY_GIFT+' monedas.');say('¡Es mi cumpleaños!')}}
 
 // ================= Acciones =================
 const busy=()=>S.dead?true:S.sleeping?(say('Zzz…'),true):false;
 function flash(k,v,ms){fx[k]=v;draw(true);setTimeout(()=>{delete fx[k];draw(true)},ms)}
+// Cansado: dice que no moviendo la cabeza, refunfuña y después lo hace igual
+let grump=0,tiredOK=0;
+function reluct(go){if(grump)return;grump=1;const p=$('pet');
+  say(pick(['No… estoy cansado 😩','¡Uff, no quiero! 🙅','Mmm… tengo sueño 🥱']));
+  if(p&&p.animate)p.animate([{transform:'rotate(0)'},{transform:'rotate(-9deg)'},{transform:'rotate(9deg)'},{transform:'rotate(-9deg)'},{transform:'rotate(9deg)'},{transform:'rotate(0)'}],{duration:1100,easing:'ease-in-out'});
+  setTimeout(()=>{say(pick(['Bueno… ya voy 😮‍💨','Está bien… pero un ratito','Ay… ¡ya voy, ya voy!']));const q=$('pet');
+    if(q&&q.animate)q.animate([{transform:'translate(0,0)'},{transform:'translate(-12px,4px)'},{transform:'translate(12px,4px)'},{transform:'translate(-12px,4px)'},{transform:'translate(0,0)'}],{duration:1000,easing:'ease-in-out'})},1300);
+  setTimeout(()=>{grump=0;tiredOK=1;try{go()}finally{tiredOK=0}render();save()},2400)}
+const tired=(need,fn)=>{if(tiredOK||S.energy>=need)return false;reluct(fn);return true};
 function hop(){const p=$('pet');if(!p)return;p.classList.remove('hop');void p.getBBox();p.classList.add('hop')}
 // ================= La mano: cada acción la hace una mano =================
 let anim=false;
@@ -556,21 +628,21 @@ const ACT={
       findCode(raw).then(f=>{if(!f){$('fErr').textContent='No hay ninguna mascota con el código '+raw+'.';return}
         const old=S.friends.findIndex(x=>x.num===raw);
         if(old>=0){S.friends[old]={...S.friends[old],...f};note('Actualizaste a '+f.name+'.')}
-        else{if(S.friends.length>=8){$('fErr').textContent='Ya tienes 8 amigos. Quita uno para agregar otro.';return}S.friends.push({...f,played:''});note(f.name+' es tu amigo.')}
+        else{S.friends.push({...f,played:''});note(f.name+' es tu amigo.')}
         say('¡Un amigo nuevo!');const i=$('fCode');if(i){i.value='';i.blur()}trayKey='';render();save()},()=>{$('fErr').textContent='No se pudo buscar. Revisa tu internet.'});return}
     const f=readCode(raw);
     if(!f){$('fErr').textContent='Ese código no es válido. Escribe los números que te dio tu amigo.';return}
     if(f.code===myCode())return $('fErr').textContent='Ese es tu propio código.';
     const old=S.friends.findIndex(x=>x.sp===f.sp&&x.name===f.name);
     if(old>=0){S.friends[old]={...S.friends[old],...f};note('Actualizaste a '+f.name+'.')}
-    else{if(S.friends.length>=8)return $('fErr').textContent='Ya tienes 8 amigos. Quita uno para agregar otro.';S.friends.push({...f,played:''});note(f.name+' es tu amigo.')}
+    else{S.friends.push({...f,played:''});note(f.name+' es tu amigo.')}
     say('¡Un amigo nuevo!');inp.value='';trayKey=''},
   invite(i){i=+i;const f=S.friends[i];if(!f)return;const coming=S.visitor!==i;
     // la mano saluda y trae (o despide) al amigo
     handGo([[340,120],[250,120,600],[262,108,180],[244,118,180],[262,108,180],[244,118,180],[340,120,500]],{flip:true,arrive:2,onArrive:()=>{
       S.visitor=coming?i:null;say(coming?'¡Hola, '+f.name+'!':'¡Chao, '+f.name+'!');trayKey=''}})},
   together(i){i=+i;if(busy())return;const f=S.friends[i];if(!f)return;if(f.played===today())return say('Ya jugamos hoy');
-    if(S.energy<15)return say('Estoy cansado…');S.visitor=i;draw(true);const c=petPt(150,130);
+    if(tired(15,()=>ACT.together(i)))return;S.visitor=i;draw(true);const c=petPt(150,130);
     // la mano lanza la pelota y se la pasan entre los dos
     handGo([[340,150],[250,140,600],[230,150,150],[340,150,1400]],{item:BALL,flip:true,arrive:1,onArrive:()=>{dropHeld();
       $('fxl').insertAdjacentHTML('beforeend',`<g id="thrown"><g transform="translate(-16 -16) scale(.5)">${BALL}</g></g>`);const b=$('thrown');
@@ -582,15 +654,19 @@ const ACT={
     handGo([[h[0],-60],[h[0],h[1]+10,600],[h[0]+22,h[1]+14,250],[h[0]-22,h[1]+14,250],[h[0]+22,h[1]+14,250],[h[0]-22,h[1]+14,250],[h[0],-60,500]],{arrive:2,onArrive:()=>{
       if(!S.sleeping){S.fun=clamp(S.fun+4);say(['¡Jiji!','Me gusta','Más, más','¡Qué rico!'][Math.random()*4|0])}else say('Zzz…');flash('hearts',1,1400)}})},
   unfriend(i){i=+i;const f=S.friends[i];if(!f)return;S.friends.splice(i,1);if(S.visitor===i)S.visitor=null;else if(S.visitor>i)S.visitor--;note('Quitaste a '+f.name+'.');trayKey=''},
+  llevar(){if(!cloud.uid)return say('Necesito internet para eso');save();const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',c=Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>A[b%32]).join('');
+    cloud.sb.from('traslados').insert({codigo:c,user_id:cloud.uid,datos:S}).then(({error})=>{if(error){console.warn('Llevar:',error.message);return say('No se pudo crear el link')}
+      llevarLink=location.origin+location.pathname+'?llevar='+c;trayKey='';render()},()=>say('No se pudo crear el link'))},
+  copyLink(){if(!llevarLink)return;(navigator.clipboard?navigator.clipboard.writeText(llevarLink):Promise.reject()).then(()=>say('Link copiado'),()=>{const r=document.createRange();r.selectNodeContents($('llevarL'));getSelection().removeAllRanges();getSelection().addRange(r)})},
   copyCode(){const c=cloud.code||myCode();(navigator.clipboard?navigator.clipboard.writeText(c):Promise.reject()).then(()=>say('Código copiado'),()=>{const r=document.createRange();r.selectNodeContents($('myCode'));getSelection().removeAllRanges();getSelection().addRange(r);say('Cópialo a mano')})},
-  ball(){if(busy())return;if(S.energy<15)return say('Estoy cansado…');const c=petPt(150,130),F=at([262,214]);
+  ball(){if(busy())return;if(tired(15,()=>ACT.ball()))return;const c=petPt(150,130),F=at([262,214]);
     // la mano recoge la pelota del suelo y se la lanza
     handGo([[340,220],[...F,500],[...F,300],[250,140,500],[230,150,150],[340,150,900]],{item:BALL,flip:true,grab:1,arrive:4,
       onGrab:()=>{fx.noBall=1;draw(true)},onArrive:()=>{dropHeld();setTimeout(()=>{delete fx.noBall;draw(true)},1000);
       const L=$('fxl');L.insertAdjacentHTML('beforeend',`<g id="thrown"><g transform="translate(-16 -16) scale(.5)">${BALL}</g></g>`);const b=$('thrown');
       if(b.animate)b.animate([{transform:'translate(248px,124px)'},{transform:`translate(${c[0]+20}px,${c[1]}px)`,offset:.45},{transform:'translate(220px,70px)',offset:.7},{transform:'translate(262px,232px)'}],{duration:900,easing:'ease-out',fill:'forwards'});
       S.fun=clamp(S.fun+20);S.energy=clamp(S.energy-10);S.hunger=clamp(S.hunger-5);reward('play');setTimeout(hop,350);say('¡Wiii!');note('Jugaron a la pelota.')}})},
-  game(){if(busy())return;if(S.energy<15)return say('Estoy cansado…');openGame()}
+  game(){if(busy())return;if(tired(15,()=>ACT.game()))return;openGame()}
 };
 
 
@@ -605,15 +681,21 @@ const NPCS=(()=>{const r=rnd(4242),hues=[0,0,25,140,190,260,310,50],heads=CLOTHE
 const npcTint=n=>n.hue?`hue-rotate(${n.hue}deg)`:'';
 const strSeed=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))%2147483647;return h||1};
 // cada día, en cada lugar, hay 6 mascotas distintas
-function placeNPCs(pl){const r=rnd(strSeed(today()+pl)),pool=NPCS.filter(n=>n.id!==S.guest&&n.id!==S.date);
+function placeNPCs(pl){const r=rnd(strSeed(today()+pl)),pool=NPCS.filter(n=>n.id!==S.guest&&n.id!==S.date&&n.id!==S.home);
   for(let i=pool.length-1;i>0;i--){const j=r()*(i+1)|0;[pool[i],pool[j]]=[pool[j],pool[i]]}return pool.slice(0,6)}
 const NPOS=[[26,166],[76,160],[126,156],[176,156],[226,160],[276,166]];
 const KPOS=[[40,250],[262,250],[92,254],[208,254]];
 // en la casa solo aparece quien tú invitaste (un amigo con código o una mascota que aceptó "¿vienes a mi casa?")
-const comp=()=>(S.visitor!==null&&S.friends[S.visitor])||(S.guest!=null?NPCS[S.guest]:null);
+const comp=()=>(S.visitor!==null&&S.friends[S.visitor])||(S.guest!=null?NPCS[S.guest]:null)||(S.home!=null?NPCS[S.home]:null);
+const wedTo=id=>S.spouses.includes(id);
+// casarse (si ya tenía pareja, es infiel: la otra pareja se pone celosa)
+function wed(n){const prev=S.spouses.map(id=>NPCS[id]);S.spouses.push(n.id);S.married||=today();gain(25);S.coins+=20;flash('hearts',1,2200);
+  if(prev.length){for(const o of prev){const r=rel(o.id);r.p=Math.max(0,r.p-4);r.mad='¡Me enteré que te casaste con '+n.name+'! ¿Me fuiste infiel?'}
+    say('🤫 ¡Me casé otra vez!');note('💔 '+S.name+' se casó también con '+n.name+'… ¡'+prev.map(o=>o.name).join(' y ')+' se puso celoso!')}
+  else{say('¡Nos casamos!');note('¡'+S.name+' se casó con '+n.name+'! Regalo de boda: 20 monedas.')}trayKey=sceneKey=''}
 let chatWith=null,typing=null;
 const onDate=()=>view==='restaurante'&&S.date!=null;
-const placeDX=()=>onDate()?-52:0;
+const placeDX=()=>onDate()||S.visitor!==null&&S.friends[S.visitor]?-52:0;
 const rel=id=>S.rel[id]??={p:0,g:'',j:''};
 const isOld=()=>!!S.oldAt&&Date.now()>S.oldAt;
 const myTint=()=>S.fur&&S.fur!=='natural'?DYES[S.fur].f:(S.tint||'');
@@ -713,7 +795,7 @@ function goTo(v){if(anim)return;if(v==='home')v=S.room;
   if((PLACES[v]||v==='salir')&&S.sleeping)return say('Está durmiendo. Enciende la luz primero.');
   if(PLACES[v]&&view!==v)note('Salió de paseo: '+PLACES[v].n.toLowerCase()+'.');
   if(S.date!=null&&v!=='restaurante'){note('Terminó la cita con '+NPCS[S.date].name+'.');S.date=null}
-  chatWith=null;view=v;if(ROOMS[v]&&ROOMS[v].wall)S.room=v;trayKey='';render();save()}
+  chatWith=null;view=v;if(ROOMS[v]&&ROOMS[v].wall)S.room=v;trayKey='';render();save();setTimeout(pingPresence,0)}
 
 function npcSVG(n,x,y,s=.3){return `<g transform="translate(${x} ${y}) scale(${s}) translate(-150 -200)">${petSVG(n.sp,'happy',MAX_LVL,{wear:n.wear,tint:npcTint(n)})}</g>`}
 function placeSVG(pl,o){const L=placeNPCs(pl);let s=PLACES[pl].bg+L.map((n,i)=>npcSVG(n,...NPOS[i])).join('');
@@ -722,6 +804,9 @@ function placeSVG(pl,o){const L=placeNPCs(pl);let s=PLACES[pl].bg+L.map((n,i)=>n
     s+=`<g transform="translate(212 250) scale(.55) translate(-150 -200)">${petSVG(d.sp,'happy',MAX_LVL,{wear:d.wear,tint:npcTint(d)})}</g>
       <ellipse cx="160" cy="250" rx="30" ry="5" fill="#2f3a22" opacity=".2"/><path d="M158 212v36" stroke="#8a5a3b" stroke-width="5"/><ellipse cx="160" cy="212" rx="30" ry="8" fill="#fff" ${O}/><path d="M136 212h48" stroke="#e6261f" stroke-width="3" stroke-dasharray="5 5"/>
       <rect x="157" y="194" width="6" height="14" fill="#fff3c4" stroke="#2f3a22" stroke-width="1.5"/><path d="M160 186c-3 4-3 6 0 8 3-2 3-4 0-8z" fill="#ffb400"/>`}
+  S.friends.filter(x=>onl(x)&&onl(x).lugar===pl).slice(0,2).forEach((x,j)=>{const m=onl(x).mascota||x,X=[250,50][j];
+    s+=`<g transform="translate(${X} 252) scale(.5) translate(-150 -200)">${petSVG(m.sp,'happy',m.lvl||1,{wear:m.wear||{}})}</g><rect x="${X-34}" y="190" width="68" height="18" rx="9" fill="#2e9e4f"/>${T(X,203,'🟢 '+(m.name||x.name).slice(0,9),11,'#fff')}`});
+  const fr=!onDate()&&S.visitor!==null&&S.friends[S.visitor];if(fr)s+=`<g transform="translate(212 250) scale(.55) translate(-150 -200)">${petSVG(fr.sp,'happy',fr.lvl,{wear:fr.wear})}</g>`;
   s+=`<g transform="translate(${150+placeDX()} 248) scale(.62) translate(-150 -200)">${petSVG(o.species,o.mood,o.lvl,o)}</g>`;
   if(o.hearts){const h=petPt(150,96);s+=[-30,0,30].map((dx,i)=>`<g class="steam" style="animation-delay:${i*.2}s">${heart(h[0]+dx,h[1]-10-(dx?0:10),'#ff5fa2')}</g>`).join('')}
   if(o.dead)s+=`<rect x="70" y="2" width="160" height="24" rx="12" fill="#fff" opacity=".9"/>${T(150,19,'Necesita un doctor',13,'#e6261f')}`;
@@ -739,7 +824,7 @@ Object.assign(ACT,{
     const revive=a.id==='revivir';
     if(revive){if(!S.dead||S.deathBy==='vejez')return}else if(busy())return;
     const cost=revive?Math.min(30,S.coins):a.p||0;if(S.coins<cost)return say('No alcanzan las monedas');
-    if(a.energy&&S.energy<a.energy)return say('Estoy cansado…');if(a.dye&&S.fur===a.dye)return say('Ya tengo ese color');
+    if(a.energy&&tired(a.energy,()=>ACT.place(id)))return;if(a.dye&&S.fur===a.dye)return say('Ya tengo ese color');
     S.coins-=cost;
     const t=a.to==='mouth'?mouth():a.to==='head'?petPt(...ANCH[S.species].head):petPt(150,150),keep=a.to!=='mouth';
     handGo([[-70,150],at(t).concat(900),[t[0]+16,t[1]+32,220],[t[0]-16,t[1]+40,220],[t[0]+16,t[1]+32,220],at(t).concat(220),[-70,160,600]],{item:a.hand||a.svg,arrive:1,onArrive:()=>{
@@ -751,7 +836,7 @@ Object.assign(ACT,{
   greet(id){if(busy())return;const q=npcIdx(id);if(!q)return;const [i,n,[x,y],r]=q;if(r.g===today())return;
     handGo([[340,100],[x+8,y-34,700],[x+18,y-44,180],[x-2,y-36,180],[x+18,y-44,180],[x-2,y-36,180],[340,100,600]],{flip:true,arrive:2,onArrive:()=>{
       r.g=today();r.p=Math.min(10,r.p+1);S.fun=clamp(S.fun+3);gain(2);say('¡Hola, '+n.name+'!');note('Saludó a '+n.name+'.');flash('npcH',i,1400);trayKey=''}})},
-  playNpc(id){if(busy())return;const q=npcIdx(id);if(!q)return;const [i,n,[x,y],r]=q;if(r.j===today())return;if(S.energy<15)return say('Estoy cansado…');
+  playNpc(id){if(busy())return;const q=npcIdx(id);if(!q)return;const [i,n,[x,y],r]=q;if(r.j===today())return;if(tired(15,()=>ACT.playNpc(id)))return;
     const p=petPt(150,130);
     handGo([[340,150],at(p).concat(600),at(p).concat(200),[x,y+4,700],[x,y+4,250],[340,120,500]],{item:BALL,flip:true,grab:1,arrive:3,onArrive:()=>{dropHeld();
       r.j=today();r.p=Math.min(10,r.p+2);S.fun=clamp(S.fun+15);S.energy=clamp(S.energy-8);S.coins+=2;gain(8);hop();
@@ -759,13 +844,18 @@ Object.assign(ACT,{
   gift(id){if(busy())return;const q=npcIdx(id);if(!q)return;const [i,n,[x,y],r]=q;if(S.coins<5)return say('No alcanzan las monedas');S.coins-=5;
     handGo([[-70,120],[x,y+8,900],[x,y+8,300],[-70,120,600]],{item:I64.gift,arrive:1,onArrive:()=>{dropHeld();
       r.p=Math.min(10,r.p+3);gain(3);say('¡A '+n.name+' le encantó!');note('Le regaló algo a '+n.name+'.');flash('npcH',i,1400);trayKey=''}})},
-  marry(id){if(busy())return;const q=npcIdx(id);if(!q)return;const [i,n,[x,y],r]=q;if(S.spouse!=null||r.p<8||!r.date)return;if(S.lvl<6)return say('Primero llega al nivel 6');
+  marry(id){if(busy())return;const q=npcIdx(id);if(!q)return;const [i,n,[x,y],r]=q;if(wedTo(n.id)||S.spouses.length>=2||r.p<8||!r.date)return;if(S.lvl<6)return say('Primero llega al nivel 6');
     const p=petPt(150,150);
     handGo([[-70,150],at(p).concat(700),at(p).concat(300),[x,y+8,800],[x,y+8,500],[-70,120,600]],{item:I64.ring,grab:1,arrive:3,onArrive:()=>{dropHeld();
-      S.spouse=n.id;S.married=today();gain(25);S.coins+=20;flash('hearts',1,2200);
-      say('¡Nos casamos!');note('¡'+S.name+' se casó con '+n.name+'! Regalo de boda: 20 monedas.');trayKey='';sceneKey=''}})},
-  baby(){if(busy())return;if(S.spouse==null)return;if(S.kids.length>=4)return say('¡Ya somos muchos!');if(S.lastBaby===today())return say('Un bebé por día');
-    const inp=$('kName'),nm=((inp&&inp.value.trim())||KID_NAMES.filter(k=>!S.kids.some(c=>c.name===k))[0]||'Bebé').slice(0,16),sp2=NPCS[S.spouse];
+      wed(n)}})},
+  liveWith(id){id=+id;if(!wedTo(id))return;const n=NPCS[id];
+    if(S.home===id){S.home=null;say('Bueno… cada uno en su casa');note(n.name+' volvió a su casa.')}
+    else{const o=S.home!=null?NPCS[S.home]:null;S.home=id;if(S.guest===id)S.guest=null;S.visitor=null;
+      if(o){const r=rel(o.id);r.p=Math.max(0,r.p-2);r.mad='¿Por qué '+n.name+' vive contigo y yo no?'}
+      say('¡Ahora vivimos juntos! 🏠💕');note(n.name+' se fue a vivir con '+S.name+'.');flash('hearts',1,1600)}
+    trayKey=sceneKey=''},
+  baby(){if(busy())return;if(!S.spouses.length)return;if(S.kids.length>=4)return say('¡Ya somos muchos!');if(S.lastBaby===today())return say('Un bebé por día');
+    const inp=$('kName'),nm=((inp&&inp.value.trim())||KID_NAMES.filter(k=>!S.kids.some(c=>c.name===k))[0]||'Bebé').slice(0,16),sp2=NPCS[S.home!=null&&wedTo(S.home)?S.home:S.spouses.at(-1)];
     const sp=Math.random()<.5?S.species:sp2.sp,tint=Math.random()<.5?myTint():npcTint(sp2),pos=KPOS[S.kids.length];
     if(view!==S.room&&!ROOMS[view]){view=S.room;render()}
     handGo([[-70,200],at([pos[0],pos[1]-30]).concat(900),at([pos[0],pos[1]-30]).concat(300),[-70,200,600]],{item:I64.baby,arrive:1,onArrive:()=>{dropHeld();
@@ -790,6 +880,16 @@ Object.assign(ACT,{
     typing=n.id;trayKey='';
     setTimeout(()=>{typing=null;log.push({me:0,t:reply});if(up)log.push({sys:1,t:'+1 ♥ de amistad con '+n.name});if(bonus)bonus();
       S.chats[n.id]=log.slice(-40);trayKey='';render();save();if(after)setTimeout(after,1000)},quiet()?0:Math.min(1700,550+reply.length*16))},
+  fchat(i){const f=S.friends[+i];if(!f)return;if(!f.num)return say('Pídele su código de números para chatear');if(!cloud.code)return say('Necesito internet para chatear');
+    fchat=f.num;chatWith=null;trayKey='';loadMsgs(f.num);clearInterval(fpoll);fpoll=setInterval(()=>{if(fchat&&!document.hidden)loadMsgs(fchat)},4000);
+    setTimeout(()=>{const x=$('fIn');if(x)x.focus({preventScroll:true})},0)},
+  fclose(){fchat=null;clearInterval(fpoll);trayKey=''},
+  fsend(x){if(!fchat||!cloud.code)return;const inp=$('fIn');let t=x&&x!=='txt'?x:(inp&&inp.value.trim()||'');t=t.slice(0,200);if(!t)return;if(inp)inp.value='';
+    const num=fchat;(fmsgs[num]??=[]).push({id:0,de:cloud.code,texto:t});trayKey='';setTimeout(scrollChat,0);
+    cloud.sb.from('mensajes').insert({de:cloud.code,para:num,texto:t}).then(({error})=>{if(error){console.warn('Chat:',error.message);say('No se pudo enviar')}loadMsgs(num)})},
+  bring(i){i=+i;const f=S.friends[i];if(!f)return;const on=S.visitor!==i;S.visitor=on?i:null;say(on?'¡Hola, '+f.name+'! 🤗':'¡Chao, '+f.name+'!');note(on?f.name+' se juntó con '+S.name+'.':f.name+' se fue.');trayKey=sceneKey=''},
+  joinF(i){const f=S.friends[+i],p=onl(f);if(!p)return say(f?f.name+' no está conectado ahora':'');if(!PLACES[p.lugar])return say(f.name+' está en su casa. ¡Escríbele!');goTo(p.lugar);say('¡Voy con '+f.name+'! 🏃')},
+  makeAcct(){acctCreate()},loginP(){acctLogin('ac')},logout(){acctLogout()},
   byeGuest(){if(S.guest==null||anim)return;const n=NPCS[S.guest];
     handGo([[340,120],[250,120,600],[262,108,180],[244,118,180],[262,108,180],[244,118,180],[340,120,500]],{flip:true,arrive:2,onArrive:()=>{
       S.guest=null;say('¡Chao, '+n.name+'!');note(n.name+' se fue a su casa.');trayKey='';if(chatWith===n.id)chatWith=null}})}
@@ -799,7 +899,7 @@ const scrollChat=()=>{const c=$('chatLog');if(c)c.scrollTop=c.scrollHeight};
 // ================= Chat entre mascotas =================
 // Cada mascota tiene su personalidad, sus gustos y se acuerda de lo que le cuentas.
 const CHAT_Q={hola:'¡Hola! 👋',como:'¿Cómo estás?',gusta:'¿Qué te gusta hacer?',comida:'¿Cuál es tu comida favorita?',chiste:'Cuéntame un chiste 😂',jugar:'¿Jugamos? ⚽',
-  amigo:'¿Quieres ser mi amigo?',cita:'¿Quieres salir a una cita? 🍝',casa:'¿Vienes a mi casa? 🏠',boda:'¿Te quieres casar conmigo? 💍'};
+  amigo:'¿Quieres ser mi amigo?',perdon:'Perdóname 🙏',cita:'¿Quieres salir a una cita? 🍝',casa:'¿Vienes a mi casa? 🏠',boda:'¿Te quieres casar conmigo? 💍'};
 const EMOS=['😊','😂','😍','👍','🎉','🤗','🐶','⭐'];
 const PERS=[
   {n:'alegre',e:['😄','🎉','✨'],hi:['¡Holaaa {me}! ¡Qué alegría verte! 😄','¡Hola, hola! Hoy es un gran día ✨','¡{me}! ¡Te estaba esperando! 🎉']},
@@ -818,13 +918,13 @@ const fav=(n,list,k)=>list[(n.id*7+k)%list.length];
 const pick=a=>a[Math.random()*a.length|0];
 function chatKind(t){t=t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
   if(/^[\p{Extended_Pictographic}\s‍️]+$/u.test(t))return'emoji';
-  const K=[['boda',/casar|boda|matrimonio/],['cita',/cita|salir|restaur|cenar/],['casa',/casa/],['chiste',/chiste|gracioso|hazme reir/],['jugar',/jug|juego/],
+  const K=[['perdon',/perdon|lo siento|disculpa/],['boda',/casar|boda|matrimonio/],['cita',/cita|salir|restaur|cenar/],['casa',/casa/],['chiste',/chiste|gracioso|hazme reir/],['jugar',/jug|juego/],
     ['comida',/comida|comer|hambre/],['color',/color/],['edad',/edad|anos|cuantos|nivel/],['nombre',/nombre|llamas|quien eres/],['triste',/triste|llor|aburrid|me siento mal/],
     ['gracias',/gracias/],['adios',/adios|chao|bye|nos vemos/],['amor',/te quiero|te amo|lind|bonit|guap|precios/],['amigo',/amig/],
     ['como',/como estas|que tal|como te va/],['gusta',/gusta|hobby|que haces/],['hola',/hola|buenas|hey|holi/]];
   for(const [k,re] of K)if(re.test(t))return k;
   return t.includes('?')?'pregunta':'otro'}
-function opener(n,r){const P=persOf(n);let t=pick(P.hi).replace('{me}',S.name);
+function opener(n,r){if(r.mad)return '😠 '+r.mad+' 💔';const P=persOf(n);let t=pick(P.hi).replace('{me}',S.name);
   if(r.mem&&Math.random()<.6)t+=' ¿Comiste '+r.mem+' hoy? 😋';
   else if(r.p>=6)t+=' Te extrañaba 💕';
   else if(Math.random()<.5){r.q=pick(['comida','color']);t+=r.q==='comida'?' Oye, ¿cuál es tu comida favorita?':' Oye, ¿cuál es tu color favorito?'}
@@ -832,6 +932,7 @@ function opener(n,r){const P=persOf(n);let t=pick(P.hi).replace('{me}',S.name);
 // respuesta: [texto, algo que pasa después (ir a la cita, venir a la casa), bonus al responder]
 function npcReply(n,kind,text,r){const P=persOf(n),me=S.name,e=pick(P.e);
   if(!kind)kind=chatKind(text);
+  if(r.mad&&kind!=='perdon')return [pick(['Hmph 😠 primero pídeme perdón','No te hablo… 😤','¿Y ahora me hablas? 💔 Pídeme perdón'])];
   const ask=text.includes('?');
   // "me gusta…": se acuerda de lo que te gusta
   const lk=!ask&&text.toLowerCase().match(/me (?:gusta|gustan|encanta|encantan)\s+(?:comer\s+)?(.{2,30})/);
@@ -865,22 +966,23 @@ function npcReply(n,kind,text,r){const P=persOf(n),me=S.name,e=pick(P.e);
       return [r.date?'¡Otra cita! Vamos al restaurante 🍝':'¡Sí! Nuestra primera cita… ¡vamos al restaurante! 💕',()=>{S.date=n.id;note(S.name+' invitó a '+n.name+' a una cita.');goTo('restaurante')}]},
     casa:()=>{if(S.guest===n.id)return ['¡Ya estoy en tu casa! 😄'];
       if(!r.date)return ['Primero invítame a una cita en el restaurante 🙈'];
-      if(r.p<8&&S.spouse!==n.id)return ['Me encantaría… cuando seamos más cercanos. (Necesitas 4 corazones)'];
+      if(r.p<8&&!wedTo(n.id))return ['Me encantaría… cuando seamos más cercanos. (Necesitas 4 corazones)'];
       return ['¡Sí! Vamos a tu casa 🏠',()=>{S.guest=n.id;S.visitor=null;note(n.name+' fue a la casa de '+S.name+'.');goTo('home');flash('hearts',1,1600)}]},
-    boda:()=>{if(S.spouse===n.id)return ['¡Ya estamos casados! 💍'];if(S.spouse!=null)return ['Pero… ¡tú ya estás casado!'];
+    boda:()=>{if(wedTo(n.id))return ['¡Ya estamos casados! 💍'];if(S.spouses.length>=2)return ['¡Pero ya tienes 2 parejas! Son demasiadas 😅'];
       if(S.lvl<6)return ['Somos muy jóvenes todavía… (desde el nivel 6)'];if(!r.date)return ['Primero tengamos una cita 🙈'];
       if(r.p<8)return ['Aún no… conozcámonos más. (Necesitas 4 corazones)'];
-      return ['¡SÍ, acepto! 💍💕',()=>{S.spouse=n.id;S.married=today();gain(25);S.coins+=20;flash('hearts',1,2200);say('¡Nos casamos!');
-        note('¡'+S.name+' se casó con '+n.name+'! Regalo de boda: 20 monedas.');trayKey='';render();save()}]}};
+      const other=S.spouses.length?NPCS[S.spouses[0]].name:'';
+      return [other?'¿Pero no estás casado con '+other+'? 😳 … Bueno, será nuestro secreto 🤫💍':'¡SÍ, acepto! 💍💕',()=>{wed(n);render();save()}]},
+    perdon:()=>{if(r.mad){r.mad=null;r.p=Math.min(10,r.p+2);return ['Mmm… está bien, te perdono 😤💕']}return ['¿Perdón por qué? 😄']}};
   if(R[kind])return R[kind]();
   if(Math.random()<.35){r.q=pick(['comida','color']);return [r.q==='comida'?'Oye, ¿cuál es tu comida favorita? 😋':'Oye, ¿cuál es tu color favorito? 🎨']}
   return [pick(['¡Jaja, qué divertido! '+e,'¿En serio? Cuéntame más','Me caes muy bien '+e,'¡Qué buena idea!','Jiji, ¿y qué más?'])]}
 function chatGoal(r,n){if(r.p<6)return 'Faltan '+Math.ceil((6-r.p)/2)+' ♥ para invitar a '+n.name+' a una cita.';
   if(!r.date)return '¡Ya puedes invitar a '+n.name+' a una cita!';
   if(r.p<8)return 'Faltan '+Math.ceil((8-r.p)/2)+' ♥ para que venga a tu casa.';
-  return S.spouse==null&&S.lvl>=6?'¡Ya puedes preguntarle si va a tu casa o si se quiere casar! 💍':'¡Ya puedes preguntarle si va a tu casa! 🏠'}
+  return r.mad?'Está celoso 😠: pídele perdón.':S.spouses.length<2&&!wedTo(n.id)&&S.lvl>=6?'¡Ya puedes preguntarle si va a tu casa o si se quiere casar! 💍':'¡Ya puedes preguntarle si va a tu casa! 🏠'}
 function chatPanel(dead){const n=NPCS[chatWith],r=S.rel[n.id]||{p:0},hs=Math.min(5,r.p/2|0),log=S.chats[n.id]||[],P=persOf(n);
-  const qs=['hola','como','gusta','comida','chiste','jugar','amigo'].concat(r.p>=6?['cita']:[],r.date?['casa']:[],r.date&&r.p>=8&&S.spouse==null?['boda']:[]);
+  const qs=['hola','como','gusta','comida','chiste','jugar','amigo'].concat(r.p>=6?['cita']:[],r.date?['casa']:[],r.date&&r.p>=8&&S.spouses.length<2&&!wedTo(n.id)?['boda']:[],r.mad?['perdon']:[]);
   return `<div class="chathead"><div class="mini"><svg viewBox="40 30 220 190">${petSVG(n.sp,'happy',MAX_LVL,{wear:n.wear,tint:npcTint(n)})}</svg></div>
       <div><b>${esc(n.name)}</b> <span class="hearts">${'♥'.repeat(hs)}<span>${'♥'.repeat(5-hs)}</span></span><small class="note">${SPECIES[n.sp].n} · muy ${P.n}</small></div>
       <button class="btn ghost" data-act="chatClose">Cerrar</button></div>
@@ -895,27 +997,38 @@ function npcRow(n,dead){const r=S.rel[n.id]||{p:0},hs=Math.min(5,r.p/2|0),t=toda
   return `<li><div class="mini"><svg viewBox="40 30 220 190">${petSVG(n.sp,'happy',MAX_LVL,{wear:n.wear,tint:npcTint(n)})}</svg></div>
     <div><b>${esc(n.name)}</b> <small class="note">${SPECIES[n.sp].n} · nivel ${n.lvl}</small> <span class="hearts" title="Amistad">${'♥'.repeat(hs)}<span>${'♥'.repeat(5-hs)}</span></span>
     <div class="acts" style="margin-top:4px"><button class="btn" style="background:#4c9be8" data-act="chat" data-arg="${n.id}">💬 Chat</button><button class="btn" data-act="greet" data-arg="${n.id}" ${dead||r.g===t?'disabled':''}>${r.g===t?'Ya saludaste':'Saludar'}</button>
-    <button class="btn" data-act="playNpc" data-arg="${n.id}" ${dead||r.j===t||S.energy<15?'disabled':''}>${r.j===t?'Ya jugaron':'Jugar'}</button>
+    <button class="btn" data-act="playNpc" data-arg="${n.id}" ${dead||r.j===t?'disabled':''}>${r.j===t?'Ya jugaron':'Jugar'}</button>
     <button class="btn ghost" data-act="gift" data-arg="${n.id}" ${dead||S.coins<5?'disabled':''}>Regalo · 5</button>
-    ${S.spouse==null&&r.p>=8&&r.date?`<button class="btn" style="background:#ff5fa2" data-act="marry" data-arg="${n.id}" ${dead||S.lvl<6?'disabled':''}>${S.lvl<6?'Casarse desde nivel 6':'💍 Casarse'}</button>`:''}</div></div></li>`}
+    ${!wedTo(n.id)&&S.spouses.length<2&&r.p>=8&&r.date?`<button class="btn" style="background:#ff5fa2" data-act="marry" data-arg="${n.id}" ${dead||S.lvl<6?'disabled':''}>${S.lvl<6?'Casarse desde nivel 6':S.spouses.length?'💍 Casarse 🤫':'💍 Casarse'}</button>`:''}</div></div></li>`}
+function fchatPanel(dead){const f=S.friends.find(x=>x.num===fchat)||{name:'Amigo',sp:'husky',wear:{}},L=fmsgs[fchat];
+  return `<div class="chathead"><div class="mini"><svg viewBox="40 30 220 190">${petSVG(f.sp,'happy',MAX_LVL,{wear:f.wear})}</svg></div>
+      <div><b>${esc(f.name)}</b> <small class="note">Amigo de verdad · código ${esc(fchat)}</small></div><button class="btn ghost" data-act="fclose">Cerrar</button></div>
+    <div class="chat" id="chatLog" aria-live="polite">${L==null?'<p class="sys">Cargando mensajes…</p>':L.length?L.map(m=>`<p class="${m.de===cloud.code?'me':'them'}">${esc(m.texto)}</p>`).join(''):`<p class="sys">Escríbele a ${esc(f.name)}. Le llega a su juego.</p>`}</div>
+    <div class="emo">${EMOS.map(x=>`<button data-act="fsend" data-arg="${x}" aria-label="Enviar ${x}">${x}</button>`).join('')}</div>
+    <div class="codebox"><input id="fIn" maxlength="200" placeholder="Escribe un mensaje…" autocomplete="off" aria-label="Mensaje para ${esc(f.name)}"><button class="btn" data-act="fsend" data-arg="txt">Enviar</button></div>
+    <p class="note" style="margin-top:6px">💡 Este chat es con el dueño de verdad de ${esc(f.name)}. ¡Sé amable! 😊</p>`}
+function friendRowPlace(f,i,dead){return `<li><div class="mini"><svg viewBox="40 30 220 190">${petSVG(f.sp,'happy',MAX_LVL,{wear:f.wear})}</svg></div><div><b>${esc(f.name)}</b> <small class="note">Tu amigo · nivel ${f.lvl}</small>${onl(f)?` <small style="color:#2e9e4f;font-weight:700">🟢 ${onl(f).lugar===view?'¡está aquí contigo!':where(onl(f))}</small>`:''}
+    <div class="acts" style="margin-top:4px"><button class="btn" style="background:#4c9be8" data-act="fchat" data-arg="${i}">💬 Chat${f.num&&unread[f.num]?' 🔴':''}</button>${onl(f)&&PLACES[onl(f).lugar]&&onl(f).lugar!==view?`<button class="btn" style="background:#2e9e4f;color:#fff" data-act="joinF" data-arg="${i}">🏃 Ir con ${esc(f.name)}</button>`:''}${onl(f)&&onl(f).lugar===view?'':`<button class="btn" data-act="bring" data-arg="${i}">${S.visitor===i?'Despedir':'🤗 Juntarse aquí'}</button>`}<button class="btn ghost" data-act="together" data-arg="${i}" ${dead||f.played===today()?'disabled':''}>${f.played===today()?'Ya jugaron hoy':'Jugar juntos'}</button></div></div></li>`}
 function placeTray(dead){
   if(view==='salir')return `<div class="placebar"><h3>¿A dónde vamos?</h3><button class="btn ghost" data-go="home">Volver a casa</button></div>
     <div class="row">${Object.entries(PLACES).map(([k,P])=>`<button class="tile" data-go="${k}"><svg viewBox="0 0 64 64">${P.ic}</svg><span>${P.n}</span><small>${P.d}</small></button>`).join('')}</div>
     <p class="note" style="margin-top:6px">En cada lugar hay 6 mascotas para saludar, jugar y hacerse amigos. Cambian cada día.</p>`;
   const P=PLACES[view],L=placeNPCs(view);
   const acts=PACT.filter(a=>a.pl===view).map(a=>{const rv=a.id==='revivir';
-    const dis=dead?!(rv&&S.deathBy!=='vejez'):(rv||S.coins<(a.p||0)||(a.energy&&S.energy<a.energy)||(a.dye&&S.fur===a.dye)||(a.date&&!onDate()));
+    const dis=dead?!(rv&&S.deathBy!=='vejez'):(rv||S.coins<(a.p||0)||(a.dye&&S.fur===a.dye)||(a.date&&!onDate()));
     const sub=a.date&&!onDate()?'Invita a alguien desde el chat':a.go?'Ropa y fondos':rv?(dead?'Hasta 30 monedas':'Solo si se muere'):a.dye&&S.fur===a.dye?'Lo tienes puesto':(a.p?a.p+' monedas':'Gratis');
     return tile('place',a.id,a.svg,a.n,sub,dis)}).join('');
   return `<div class="placebar"><h3>${P.n}</h3><span class="acts"><button class="btn ghost" data-go="salir">Otro lugar</button><button class="btn" data-go="home">Volver a casa</button></span></div>
     ${onDate()?`<div class="flag" style="background:#ffd6e6;margin-bottom:8px">💕 Estás en una cita con <b>${esc(NPCS[S.date].name)}</b>. Pidan la cena romántica. <button class="btn ghost" data-act="chat" data-arg="${S.date}" style="min-height:34px;margin-left:6px">💬 Chat</button></div>`:''}
     <div class="row">${acts}</div>
+    ${S.friends.length?`<h3 style="margin:12px 0 6px">Tus amigos</h3><ul class="friends">${S.friends.map((f,i)=>friendRowPlace(f,i,dead)).join('')}</ul>`:''}
     <h3 style="margin:12px 0 6px">Mascotas en ${P.n.toLowerCase()} (${L.length})</h3>
     <ul class="friends">${L.map(n=>npcRow(n,dead)).join('')}</ul>
     <p class="note" style="margin-top:6px">Chatea, saluda, juega y haz regalos para ganar corazones. Con 3 corazones invítalo a una cita; después de la cita, con 4 corazones, pregúntale si va a tu casa o si se quiere casar.</p>`}
-function familyBox(dead){const sp=S.spouse!=null?NPCS[S.spouse]:null;
+function familyBox(dead){const sps=S.spouses.map(id=>NPCS[id]),sp=sps[0];
   let h=`<b>Familia</b>`;
-  h+=sp?`<p class="note" style="margin:0">💍 Casado con <b>${esc(sp.name)}</b> (${SPECIES[sp.sp].n.toLowerCase()}) desde el ${fmtDate(S.married||today())}. ${S.guest===sp.id?'Ahora está en la casa.':'Para que venga a la casa, pregúntale en el chat "¿Vienes a mi casa?".'}</p>`
+  h+=sps.length?`<ul class="friends">${sps.map(p=>{const r=S.rel[p.id]||{};return `<li><div class="mini"><svg viewBox="40 30 220 190">${petSVG(p.sp,r.mad?'sad':'happy',MAX_LVL,{wear:p.wear,tint:npcTint(p)})}</svg></div><div><b>💍 ${esc(p.name)}</b> <small class="note">${SPECIES[p.sp].n}${r.mad?' · 😠 celoso':S.home===p.id?' · vive contigo':''}</small>
+    <div class="acts" style="margin-top:4px"><button class="btn" data-act="liveWith" data-arg="${p.id}" ${dead?'disabled':''}>${S.home===p.id?'Que vuelva a su casa':'🏠 Vivir juntos'}</button><button class="btn" style="background:#4c9be8" data-act="chat" data-arg="${p.id}">💬 Chat</button></div></div></li>`}).join('')}</ul>${sps.length>1?'<p class="note" style="margin:0">🤫 Tiene 2 parejas… ¡cuidado con los celos!</p>':''}`
     :`<p class="note" style="margin:0">Todavía no se casa. Sal de casa, chatea con otras mascotas, invita a una a una primera cita en el restaurante y, con 4 corazones (desde el nivel 6), pregúntale "¿Te quieres casar conmigo?".</p>`;
   if(S.kids.length)h+=`<ul class="friends">${S.kids.map(k=>`<li><div class="mini"><svg viewBox="40 30 220 190">${petSVG(k.sp,'happy',1,{tint:k.tint})}</svg></div><div><b>${esc(k.name)}</b> <small class="note">${SPECIES[k.sp].n} · nació el ${fmtDate(k.birth)}</small></div></li>`).join('')}</ul>`;
   if(sp&&!dead&&S.kids.length<4)h+=`<div class="codebox"><input id="kName" maxlength="16" placeholder="Nombre del bebé" autocomplete="off" aria-label="Nombre del bebé"><button class="btn" data-act="baby" ${S.lastBaby===today()?'disabled':''}>${S.lastBaby===today()?'Mañana otro bebé':'Tener un bebé'}</button></div>`;
@@ -971,7 +1084,7 @@ const eff=k=>S.effects[k]>Date.now();
 
 // ================= Render =================
 let sceneKey='',trayKey='',shopTab='head',kTab='refri';
-function draw(force){const o=sceneOpts(),k=JSON.stringify([view,o.mood,o.wear,o.poops,o.sleeping,o.dead,o.lvl,!!o.food,!!o.foam,o.size,o.cls,S.visitor,o.visitor&&o.visitor.name,!!o.hearts,o.paint,!!fx.noBall,S.tools,S.spouse,S.kids.length,o.tint,fx.npcH,today(),S.guest,S.date]);
+function draw(force){const o=sceneOpts(),k=JSON.stringify([view,o.mood,o.wear,o.poops,o.sleeping,o.dead,o.lvl,!!o.food,!!o.foam,o.size,o.cls,S.visitor,o.visitor&&o.visitor.name,!!o.hearts,o.paint,!!fx.noBall,S.tools,S.spouses,S.home,S.kids.length,o.tint,fx.npcH,today(),S.guest,S.date,S.spouses,S.home,Object.keys(online).map(k=>online[k].lugar+k)]);
   if(force||k!==sceneKey){$('scene').innerHTML=PLACES[view]?placeSVG(view,o):view==='salir'?mapSVG(o):roomSVG(view,o);sceneKey=k}}
 function render(){
   $('start').hidden=!!S;$('game').hidden=!S;if(!S)return;
@@ -995,8 +1108,8 @@ const IC={soap:'<rect x="10" y="22" width="44" height="28" rx="12" fill="#ff8fb1
   fruit:'<circle cx="24" cy="38" r="14" fill="#e6261f" stroke="#2f3a22" stroke-width="3"/><circle cx="42" cy="26" r="12" fill="#ff8a1f" stroke="#2f3a22" stroke-width="3"/><path d="M24 24c0-4 2-6 4-7" stroke="#2f3a22" stroke-width="3" fill="none"/>'};
 function renderTray(){
   const k=JSON.stringify([view,shopTab,kTab,S.fridge,S.tools,S.coins,S.owned,S.wear,S.sleeping,S.dead,S.name,S.birth,view==='perfil'?[S.lvl,Math.floor(S.xp),S.log[0],Math.round(S.health)]:0,view==='amigos'?[S.friends,S.visitor,S.lvl,cloud.code,cloud.uid]:0,
-    S.rel,S.spouse,S.kids,S.lastBaby,S.fur,S.deathBy,S.energy<15,S.energy<10,S.lvl>=6,isOld(),today(),S.guest,S.date,chatWith,chatWith!=null?S.chats[chatWith]:0,typing]);
-  if(k===trayKey)return;const t=$('tray');const ae=document.activeElement,keep=ae&&ae.id==='chatIn'?ae.value:null;if(t.contains(ae)&&ae.tagName==='INPUT'&&keep===null)return;
+    S.rel,S.spouses,S.home,S.kids,S.lastBaby,S.fur,S.deathBy,S.energy<15,S.energy<10,S.lvl>=6,isOld(),today(),S.guest,S.date,chatWith,chatWith!=null?S.chats[chatWith]:0,typing,llevarLink,fchat,fchat?fmsgs[fchat]:0,unread,acct.user,Object.keys(online).map(k=>online[k].lugar+k)]);
+  if(k===trayKey)return;const t=$('tray');const ae=document.activeElement,keep=ae&&(ae.id==='chatIn'||ae.id==='fIn')?ae.value:null,kfid=ae&&ae.id;if(t.contains(ae)&&ae.tagName==='INPUT'&&keep===null)return;
   trayKey=k;const dead=S.dead;let h='';
   if(view==='salir'||PLACES[view])h=placeTray(dead);
   if(view==='cocina'){
@@ -1033,8 +1146,8 @@ function renderTray(){
       <b>Pon el código de tu amigo</b><div class="codebox"><input id="fCode" placeholder="Ej: 47" inputmode="numeric" autocomplete="off" aria-label="Código de tu amigo"><button class="btn" data-act="addFriend">Agregar</button></div>
       <p class="err" id="fErr" role="alert" style="margin:0"></p>
       ${S.friends.length?`<ul class="friends">${S.friends.map((f,i)=>`<li><div class="mini"><svg viewBox="40 30 220 190">${petSVG(f.sp,'happy',MAX_LVL,{wear:f.wear})}</svg></div>
-        <div><b>${esc(f.name)}</b> <small class="note">${SPECIES[f.sp].n} · nivel ${f.lvl}</small>
-        <div class="acts" style="margin-top:4px"><button class="btn" data-act="together" data-arg="${i}" ${dead||f.played===today()?'disabled':''}>${f.played===today()?'Ya jugaron hoy':'Jugar juntos'}</button>
+        <div><b>${esc(f.name)}</b> <small class="note">${SPECIES[f.sp].n} · nivel ${f.lvl}</small>${onl(f)?` <small style="color:#2e9e4f;font-weight:700">🟢 ${where(onl(f))}</small>`:''}
+        <div class="acts" style="margin-top:4px"><button class="btn" style="background:#4c9be8" data-act="fchat" data-arg="${i}">💬 Chat${f.num&&unread[f.num]?' 🔴':''}</button>${onl(f)&&PLACES[onl(f).lugar]?`<button class="btn" style="background:#2e9e4f;color:#fff" data-act="joinF" data-arg="${i}">🏃 Ir con ${esc(f.name)}</button>`:''}<button class="btn" data-act="together" data-arg="${i}" ${dead||f.played===today()?'disabled':''}>${f.played===today()?'Ya jugaron hoy':'Jugar juntos'}</button>
         <button class="btn ghost" data-act="invite" data-arg="${i}">${S.visitor===i?'Despedir':'Invitar a casa'}</button><button class="btn ghost" data-act="unfriend" data-arg="${i}" aria-label="Quitar a ${esc(f.name)}">Quitar</button></div></div></li>`).join('')}</ul>`
       :'<p class="note">Todavía no tienes amigos agregados.</p>'}
       <p class="note">Jugar juntos da 5 monedas y mucha alegría, una vez al día por amigo.</p></div>`;
@@ -1051,14 +1164,20 @@ function renderTray(){
       <div class="acts"><button class="btn" data-act="saveProf">Guardar cambios</button><button class="btn ghost" data-act="reset" id="resetB">Adoptar otra mascota</button></div>
       ${isOld()&&!dead?'<div class="flag" style="background:#d8d0ff">Ya es anciano: su salud baja de a poco. Si tiene hijos, la historia podrá seguir con ellos.</div>':''}
       ${familyBox(dead)}
+      <div class="flag" style="background:#e3ffd6"><b>👤 Tu cuenta</b><br>${acct.user?`Entraste como <b>${esc(acct.user)}</b>. En otra compu o celular, entra con tu usuario y clave y sigues con tu mascota.<div class="acts" style="margin-top:6px"><button class="btn ghost" data-act="logout">Salir de la cuenta</button></div>`
+        :`Crea tu cuenta para jugar con la misma mascota en cualquier compu o celular.<div class="two" style="margin-top:6px"><input id="acU" maxlength="20" placeholder="Usuario (ej: toby)" autocomplete="username" aria-label="Usuario"><input id="acP" type="password" maxlength="30" placeholder="Clave (ej: 123)" autocomplete="new-password" aria-label="Clave"></div>
+        <div class="acts" style="margin-top:6px"><button class="btn" data-act="makeAcct">Crear cuenta</button><button class="btn ghost" data-act="loginP">Ya tengo cuenta: entrar</button></div>`}<p class="err" id="acMsg" role="alert" style="margin:4px 0 0">${esc(acct.msg)}</p></div>
+      <div class="flag" style="background:#d6f5ff"><b>💻 Llevar a otra compu</b><br>${llevarLink?`Abre este link en la otra compu. Sirve 1 sola vez y dura 30 minutos:<div class="codebox"><code id="llevarL" style="word-break:break-all;font-size:13px">${esc(llevarLink)}</code><button class="btn" data-act="copyLink">Copiar</button></div>`:`Crea un link y ábrelo en la otra compu: tu mascota llega igualita, con su mismo código de amigo.<div class="acts" style="margin-top:6px"><button class="btn" data-act="llevar">Crear link</button></div>`}</div>
       <ul class="log">${S.log.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>
-      <p class="note">El progreso se guarda en este navegador y en la nube (Supabase). En su cumpleaños recibe ${BDAY_GIFT} monedas.</p></div>`;
+      <p class="note">El progreso se guarda en este navegador y en la nube (Supabase). ⏸️ Cuando cierras el juego, tu mascota queda en pausa hasta que vuelvas. En su cumpleaños recibe ${BDAY_GIFT} monedas.</p></div>`;
   }
   if(dead&&!(view==='hospital'&&S.deathBy!=='vejez'))h=deadBox()+(view==='perfil'?h:'');
   else if(dead)h=deadBox()+h;
   if(S.guest!=null&&ROOMS[view]&&!dead){const g=NPCS[S.guest];h=`<div class="placebar guest"><span>🏠 <b>${esc(g.name)}</b> está de visita</span><span class="acts"><button class="btn ghost" data-act="chat" data-arg="${g.id}">💬 Chat</button><button class="btn ghost" data-act="byeGuest">Despedir</button></span></div>`+h}
+  else if(S.home!=null&&ROOMS[view]&&!dead&&S.visitor===null){const g=NPCS[S.home];h=`<div class="placebar guest"><span>💕 <b>${esc(g.name)}</b> vive contigo</span><span class="acts"><button class="btn ghost" data-act="chat" data-arg="${g.id}">💬 Chat</button></span></div>`+h}
   if(chatWith!=null)h=chatPanel(dead);
-  t.innerHTML=h;if(keep!==null&&$('chatIn')){const i=$('chatIn');i.value=keep;i.focus({preventScroll:true})}scrollChat();
+  if(fchat)h=fchatPanel(dead);
+  t.innerHTML=h;if(keep!==null&&$(kfid)){const i=$(kfid);i.value=keep;i.focus({preventScroll:true})}scrollChat();
 }
 
 // ================= Minijuego: lluvia de frutas =================
@@ -1081,7 +1200,7 @@ function gDraw(){ctx.fillStyle='#bfe6ff';ctx.fillRect(0,0,GW,GH);ctx.fillStyle='
   if(G.img&&G.img.complete)ctx.drawImage(G.img,G.px-46,GH-112,92,80)}
 function endRun(){G.run=false;const n=G.score;S.coins+=n;S.fun=clamp(S.fun+Math.min(30,n*2));S.energy=clamp(S.energy-12);S.hunger=clamp(S.hunger-6);gain(Math.min(40,n));
   note('Lluvia de frutas: '+n+' frutas, +'+n+' monedas.');save();render();
-  $('gInfo').textContent='¡Ganaste '+n+' monedas!';$('gGo').hidden=false;$('gGo').textContent=S.energy<15?'Muy cansado':'Otra vez';$('gGo').disabled=S.energy<15}
+  $('gInfo').textContent='¡Ganaste '+n+' monedas!';$('gGo').hidden=false;$('gGo').textContent=S.energy<15?'Otra vez (cansado 😩)':'Otra vez';$('gGo').disabled=false}
 function closeGame(){G.run=false;$('over').hidden=true;$('gGo').disabled=false}
 const movePtr=e=>{const r=cv.getBoundingClientRect();G.px=Math.max(30,Math.min(GW-30,(e.clientX-r.left)*GW/r.width))};
 cv.addEventListener('pointermove',movePtr);cv.addEventListener('pointerdown',movePtr);
@@ -1095,13 +1214,15 @@ $('pick').innerHTML=Object.entries(SPECIES).map(([k,d])=>`<button data-sp="${k}"
 $('pick').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;chosen=b.dataset.sp;
   $('adoptPic').innerHTML=petSVG(chosen,'happy',MAX_LVL);$('adoptT').textContent='Tu '+SPECIES[chosen].n.toLowerCase();
   $('aName').value='';$('aBirth').value=today();$('aBirth').max=today();$('aErr').textContent='';
-  $('pick').hidden=true;$('adopt').hidden=false;$('startSub').textContent='Ponle nombre y elige su fecha de nacimiento.';$('aName').focus()});
-$('aBack').addEventListener('click',()=>{$('pick').hidden=false;$('adopt').hidden=true;$('startSub').textContent='Elige qué animal quieres cuidar.'});
+  $('pick').hidden=true;$('login').hidden=true;$('adopt').hidden=false;$('startSub').textContent='Ponle nombre y elige su fecha de nacimiento.';$('aName').focus()});
+$('stGo').addEventListener('click',()=>acctLogin('st'));
+$('stP').addEventListener('keydown',e=>{if(e.key==='Enter')acctLogin('st')});
+$('aBack').addEventListener('click',()=>{$('login').hidden=false;$('pick').hidden=false;$('adopt').hidden=true;$('startSub').textContent='Elige qué animal quieres cuidar.'});
 $('adopt').addEventListener('submit',e=>{e.preventDefault();const n=$('aName').value.trim(),b=$('aBirth').value;
   if(!n)return $('aErr').textContent='Escribe un nombre para tu mascota.';
   if(!b||b>today())return $('aErr').textContent='Elige una fecha de nacimiento que no sea del futuro.';
   S=fresh(chosen,n.slice(0,16),b);view='cocina';note('¡'+S.name+' llegó a casa!');checkBday();
-  $('pick').hidden=false;$('adopt').hidden=true;$('startSub').textContent='Elige qué animal quieres cuidar.';
+  $('pick').hidden=false;$('login').hidden=false;$('adopt').hidden=true;$('startSub').textContent='Elige qué animal quieres cuidar.';
   sceneKey=trayKey='';render();save();cloudSave(true);claimCode();say('¡Hola! Tócame para acariciarme');scrollTo(0,0)});
 
 // ================= Eventos del juego =================
@@ -1111,7 +1232,9 @@ $('outBtn').addEventListener('click',()=>{ACT.goOut();if(view==='salir')$('tray'
 $('who').addEventListener('click',()=>{view=view==='perfil'?S.room:'perfil';render()});
 $('friendsBtn').addEventListener('click',()=>{view=view==='amigos'?S.room:'amigos';render();if(view==='amigos')$('tray').scrollIntoView({block:'nearest'})});
 $('tray').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='fCode'){ACT.addFriend();render();save()}
-  if(e.key==='Enter'&&e.target.id==='chatIn'){e.preventDefault();ACT.say('txt');render();save()}});
+  if(e.key==='Enter'&&e.target.id==='chatIn'){e.preventDefault();ACT.say('txt');render();save()}
+  if(e.key==='Enter'&&e.target.id==='fIn'){e.preventDefault();ACT.fsend('txt');render()}
+  if(e.key==='Enter'&&e.target.id==='acP'){e.preventDefault();acctLogin('ac')}});
 let armed=false;
 $('tray').addEventListener('click',e=>{
   const tb=e.target.closest('[data-tab]');if(tb){shopTab=tb.dataset.tab;renderTray();return}
@@ -1142,7 +1265,7 @@ $('tray').addEventListener('click',e=>{
 
 // ================= Bucle =================
 if(S){catchUp();checkBday()}
-setInterval(()=>{if(!S)return;const now=Date.now();step(now-S.last);S.last=now;checkBday();render();save()},TICK);
+setInterval(()=>{if(!S)return;const now=Date.now();if(document.hidden||now-S.last>120000)catchUp();else{step(now-S.last);S.last=now}checkBday();render();save()},TICK);
 render();
 cloudInit();
 }
